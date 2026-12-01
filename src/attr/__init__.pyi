@@ -112,6 +112,9 @@ class Converter(Generic[In, Out]):
         *,
         takes_self: Literal[True],
     ) -> None: ...
+    def __call__(
+        self, value: In, instance: AttrsInstance, field: Attribute[Any], /
+    ) -> Out: ...
 
 class Attribute(Generic[_T]):
     name: str
