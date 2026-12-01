@@ -100,6 +100,17 @@ vs.e = "yes"  # type: ignore[assignment]
 vs.e = "foo"  # type: ignore[assignment]  # XXX: should only allow the literals we know
 
 
+# Converters are callable
+def check_converter(
+    instance: attrs.AttrsInstance, field: attrs.Attribute[int]
+) -> None:
+    def parse(value: str) -> int:
+        return int(value)
+
+    converter = attrs.Converter(parse)
+    _result: int = converter("42", instance, field)
+
+
 # Classic API --
 
 
