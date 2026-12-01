@@ -62,14 +62,6 @@ If you need any help while getting started, feel free to use the `python-attrs` 
 - Finally, if you're confused by all the `attr.s`, `attr.ib`, `attrs`, `attrib`, `define`, `frozen`, and `field`, head over to {doc}`names` for a very short explanation, and optionally a quick history lesson.
 
 
-## *attrs* for Enterprise
-
-```{include} ../README.md
-:start-after: '### *attrs* for Enterprise'
-```
-
----
-
 ## Full Table of Contents
 
 ```{toctree}
