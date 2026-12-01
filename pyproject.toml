@@ -33,7 +33,6 @@ Documentation = "https://www.attrs.org/"
 Changelog = "https://www.attrs.org/en/stable/changelog.html"
 GitHub = "https://github.com/python-attrs/attrs"
 Funding = "https://github.com/sponsors/hynek"
-Tidelift = "https://tidelift.com/subscription/pkg/pypi-attrs?utm_source=pypi-attrs&utm_medium=pypi"
 
 
 [dependency-groups]
@@ -143,11 +142,6 @@ replacement = 'https://www.attrs.org/en/$HFPR_VERSION/_static/sponsors'
 title = "Variomedia AG"
 url = "https://www.variomedia.de/"
 img = "Variomedia.svg"
-
-[[tool.sponcon.sponsors]]
-title = "Tidelift"
-url = "https://tidelift.com/?utm_source=lifter&utm_medium=referral&utm_campaign=hynek"
-img = "Tidelift.svg"
 
 [[tool.sponcon.sponsors]]
 title = "Kraken Tech"
