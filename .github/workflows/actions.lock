@@ -22,7 +22,7 @@ workflows:
     '.github/workflows/codspeed.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-python@v7.1.0'
-        - 'codspeedhq/action@v5.8.0'
+        - 'codspeedhq/action@v5.8.1'
         - 'hynek/setup-cached-uv@v2.6.0'
     '.github/workflows/pypi-package.yml':
         - 'actions/checkout@v7.0.1'
@@ -97,9 +97,9 @@ dependencies:
         commit: 'sha1-cf430e030ddbb5b0abf93d22962f4752f3646cd9'
         owner_id: 44036562
         repo_id: 192625955
-    'codspeedhq/action@v5.8.0':
-        ref: 'v5.8.0'
-        commit: 'sha1-b1f28b5eccf7cb5bfe6a2a89cb3053eb67f1150c'
+    'codspeedhq/action@v5.8.1':
+        ref: 'v5.8.1'
+        commit: 'sha1-ca909ca8b60401c041f627a1d9117aa90dce9524'
         owner_id: 116658140
         repo_id: 561699778
         uses:

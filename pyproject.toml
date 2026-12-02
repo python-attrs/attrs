@@ -54,7 +54,7 @@ lint = [
 ]
 cov = [{ include-group = "tests" }, "coverage[toml]"]
 pyright = ["pyright", { include-group = "tests" }]
-ty = ["ty>=0.0.111", { include-group = "tests" }]
+ty = ["ty>=1", { include-group = "tests" }]
 pyrefly = ["pyrefly>=1.2.0", { include-group = "tests" }]
 benchmark = [
   { include-group = "tests" },
