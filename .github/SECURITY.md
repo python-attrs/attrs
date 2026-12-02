@@ -19,4 +19,6 @@ Whenever there is a need to break compatibility, it is announced in the changelo
 
 If you think you found a vulnerability, please use GitHub's security advisory form or email Hynek Schlawack at <hs@ox.cx>.
 
-If you submit AI slop, you will be permanently blocked.
+We do **not** consider behaviors that require filesystem control or the ability to inject code by the attacker a vulnerability in *attrs* and such reports will be ignored.
+
+Submitting LLM-generated prose is a violation of our AI policy and leads to a ban.
