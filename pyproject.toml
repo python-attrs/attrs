@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 
 [build-system]
-requires = ["hatchling", "hatch-vcs", "hatch-fancy-pypi-readme>=23.2.0"]
+requires = ["hatchling>=1.27.0", "hatch-vcs", "hatch-fancy-pypi-readme>=23.2.0"]
 build-backend = "hatchling.build"
 
 
@@ -33,7 +33,6 @@ Documentation = "https://www.attrs.org/"
 Changelog = "https://www.attrs.org/en/stable/changelog.html"
 GitHub = "https://github.com/python-attrs/attrs"
 Funding = "https://github.com/sponsors/hynek"
-Tidelift = "https://tidelift.com/subscription/pkg/pypi-attrs?utm_source=pypi-attrs&utm_medium=pypi"
 
 
 [dependency-groups]
@@ -55,7 +54,7 @@ lint = [
 ]
 cov = [{ include-group = "tests" }, "coverage[toml]"]
 pyright = ["pyright", { include-group = "tests" }]
-ty = ["ty", { include-group = "tests" }]
+ty = ["ty>=1", { include-group = "tests" }]
 pyrefly = ["pyrefly>=1.2.0", { include-group = "tests" }]
 benchmark = [
   { include-group = "tests" },
@@ -87,6 +86,9 @@ dev = [
 exclude-newer = "1 week"
 
 [tool.uv.exclude-newer-package]
+# Improved attrs support is recent and ongoing in modern type checkers.
+ty = false
+pyrefly = false
 
 
 [tool.hatch.version]
@@ -142,11 +144,6 @@ url = "https://www.variomedia.de/"
 img = "Variomedia.svg"
 
 [[tool.sponcon.sponsors]]
-title = "Tidelift"
-url = "https://tidelift.com/?utm_source=lifter&utm_medium=referral&utm_campaign=hynek"
-img = "Tidelift.svg"
-
-[[tool.sponcon.sponsors]]
 title = "Kraken Tech"
 url = "https://kraken.tech/"
 img = "Kraken.svg"
@@ -171,11 +168,6 @@ title = "TestMu AI"
 url = "https://www.testmuai.com/?utm_medium=sponsor&utm_source=structlog"
 img = "TestMu-AI.svg"
 
-[[tool.sponcon.sponsors]]
-title = "Polar"
-url = "https://polar.sh/"
-img = "Polar.svg"
-
 
 [tool.pytest]
 strict = true
@@ -196,13 +188,9 @@ source = ["src", ".tox/*-tests/**/site-packages"]
 [tool.coverage.report]
 show_missing = true
 skip_covered = true
-exclude_lines = [
-  "pragma: no cover",
+exclude_also = [
   # PyPy is unacceptably slow under coverage.
   "if PYPY:",
-  # not meant to be executed
-  ': \.\.\.$',
-  '^ +\.\.\.$',
 ]
 
 
@@ -262,7 +250,7 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"bench/**" = [
+"benchmarks/**" = [
   "INP001", # Benchmarks don't have to be importable.
 ]
 "**/test_*" = [
@@ -334,27 +322,42 @@ showcontent = true
 pretty = true
 disallow_untyped_defs = true
 check_untyped_defs = true
-exclude = ["typing_tests/pyrefly.py"]
 
 
 [tool.pyright]
-include = ["typing_tests/baseline.py"]
+include = [
+  "typing_tests/baseline.py",
+  "typing_tests/classic_api.py",
+  "typing_tests/converters.py",
+]
+# Only respect `# pyright: ignore` so tool-specific ignores stay tool-specific.
+enableTypeIgnoreComments = false
 
 
 [tool.pyrefly]
 project-includes = ["typing_tests"]
+project-excludes = ["typing_tests/mypy.py"]
+# Only respect `# pyrefly: ignore` so tool-specific ignores stay tool-specific.
+enabled-ignores = ["pyrefly"]
 
+
+[tool.ty.environment]
+# Treat ourselves as a third party, so Ty's attrs integration is activated.
+extra-paths = ["src"]
+
+[tool.ty.src]
+# Suppress reveal_type output.
+exclude = ["tests/dataclass_transform_example.py"]
 
 [[tool.ty.overrides]]
-rules.all = "ignore"
 # Play whack-a-mole with error reporting so LSP still works without squiggling
 # everything red.
+rules.all = "ignore"
 include = [
   "conftest.py",
-  "bench",
+  "benchmarks",
   "docs",
   "src",
   "tests",
   "typing_tests/mypy.py",
-  "typing_tests/pyrefly.py"
 ]

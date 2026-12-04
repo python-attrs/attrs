@@ -49,14 +49,6 @@ else:
 
 __version__: str
 __version_info__: VersionInfo
-__title__: str
-__description__: str
-__url__: str
-__uri__: str
-__author__: str
-__email__: str
-__license__: str
-__copyright__: str
 
 _T = TypeVar("_T")
 _C = TypeVar("_C", bound=type)
@@ -120,6 +112,9 @@ class Converter(Generic[In, Out]):
         *,
         takes_self: Literal[True],
     ) -> None: ...
+    def __call__(
+        self, value: In, instance: AttrsInstance, field: Attribute[Any], /
+    ) -> Out: ...
 
 class Attribute(Generic[_T]):
     name: str

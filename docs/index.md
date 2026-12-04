@@ -16,13 +16,11 @@ for sponsor in tomllib.loads(pathlib.Path("pyproject.toml").read_text())["tool"]
       print(f'<a href="{sponsor["url"]}"><img title="{sponsor["title"]}" src="_static/sponsors/{sponsor["img"]}" width="190" /></a>')
 ]]] -->
 <a href="https://www.variomedia.de/"><img title="Variomedia AG" src="_static/sponsors/Variomedia.svg" width="190" /></a>
-<a href="https://tidelift.com/?utm_source=lifter&utm_medium=referral&utm_campaign=hynek"><img title="Tidelift" src="_static/sponsors/Tidelift.svg" width="190" /></a>
 <a href="https://kraken.tech/"><img title="Kraken Tech" src="_static/sponsors/Kraken.svg" width="190" /></a>
 <a href="https://privacy-solutions.org/"><img title="Privacy Solutions" src="_static/sponsors/Privacy-Solutions.svg" width="190" /></a>
 <a href="https://klaviyo.com/"><img title="Klaviyo" src="_static/sponsors/Klaviyo.svg" width="190" /></a>
 <a href="https://filepreviews.io/"><img title="FilePreviews" src="_static/sponsors/FilePreviews.svg" width="190" /></a>
 <a href="https://www.testmuai.com/?utm_medium=sponsor&utm_source=structlog"><img title="TestMu AI" src="_static/sponsors/TestMu-AI.svg" width="190" /></a>
-<a href="https://polar.sh/"><img title="Polar" src="_static/sponsors/Polar.svg" width="190" /></a>
 <!-- [[[end]]] -->
 
 ```{include} ../README.md
@@ -63,14 +61,6 @@ If you need any help while getting started, feel free to use the `python-attrs` 
   {doc}`extending` will show you the affordances it offers and how to make it a building block of your own projects.
 - Finally, if you're confused by all the `attr.s`, `attr.ib`, `attrs`, `attrib`, `define`, `frozen`, and `field`, head over to {doc}`names` for a very short explanation, and optionally a quick history lesson.
 
-
-## *attrs* for Enterprise
-
-```{include} ../README.md
-:start-after: '### *attrs* for Enterprise'
-```
-
----
 
 ## Full Table of Contents
 
