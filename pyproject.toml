@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 
 [build-system]
-requires = ["hatchling", "hatch-vcs", "hatch-fancy-pypi-readme>=23.2.0"]
+requires = ["hatchling>=1.27.0", "hatch-vcs", "hatch-fancy-pypi-readme>=23.2.0"]
 build-backend = "hatchling.build"
 
 
@@ -188,13 +188,9 @@ source = ["src", ".tox/*-tests/**/site-packages"]
 [tool.coverage.report]
 show_missing = true
 skip_covered = true
-exclude_lines = [
-  "pragma: no cover",
+exclude_also = [
   # PyPy is unacceptably slow under coverage.
   "if PYPY:",
-  # not meant to be executed
-  ': \.\.\.$',
-  '^ +\.\.\.$',
 ]
 
 

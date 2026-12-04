@@ -5,7 +5,6 @@ on:
   merge_group:
   push:
     branches: [main]
-    tags: ["*"]
   pull_request:
   workflow_dispatch:
 
@@ -15,8 +14,7 @@ concurrency:
 
 env:
   FORCE_COLOR: "1"
-  PIP_DISABLE_PIP_VERSION_CHECK: "1"
-  PIP_NO_PYTHON_VERSION_WARNING: "1"
+  UV_LOCKED: "1" # Crash loudly on uv.lock vs pyproject.toml inconsistencies
 
 permissions: {}
 
@@ -123,6 +121,7 @@ jobs:
     name: Combine & check coverage
     runs-on: ubuntu-latest
     needs: tests
+    if: always()
 
     steps:
       - name: Download pre-built packages
@@ -141,16 +140,16 @@ jobs:
 
       - name: Combine coverage & fail if it's <100%.
         run: |
-          uv tool install --python $(cat .python-version-default) coverage
+          export UV_PYTHON=$(cat .python-version-default)
 
-          coverage combine
-          coverage html --skip-covered --skip-empty
+          uv run --only-group cov coverage combine
+          uv run --only-group cov coverage html --skip-covered --skip-empty
 
           # Report and write to summary.
-          coverage report --format=markdown >> $GITHUB_STEP_SUMMARY
+          uv run --only-group cov coverage report --format=markdown >> $GITHUB_STEP_SUMMARY
 
           # Report again and fail if under 100%.
-          coverage report --fail-under=100
+          uv run --only-group cov coverage report --fail-under=100
 
       - name: Upload HTML report if check failed.
         uses: actions/upload-artifact@v7.0.2
