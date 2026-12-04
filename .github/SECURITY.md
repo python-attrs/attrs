@@ -17,7 +17,7 @@ Whenever there is a need to break compatibility, it is announced in the changelo
 
 ## Reporting a Vulnerability
 
-If you think you found a vulnerability, please use GitHub's security advisory form or email Hynek Schlawack at <hs@ox.cx>.
+If you think you found a vulnerability, please use [GitHub's security advisory form](https://github.com/python-attrs/attrs/security/advisories/new) or email Hynek Schlawack at <hs@ox.cx>.
 
 We do **not** consider behaviors that require filesystem control or the ability to inject code by the attacker a vulnerability in *attrs* and such reports will be ignored.
 
