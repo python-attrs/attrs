@@ -435,13 +435,13 @@ class _DeepMapping:
             if self.key_validator is not None:
                 try:
                     self.key_validator(inst, attr, key)
-                except (TypeError, ValueError) as e:  # noqa: PERF203
+                except (TypeError, ValueError) as e:
                     _rprefix_member_name(e, attr, key)
                     raise
             if self.value_validator is not None:
                 try:
                     self.value_validator(inst, attr, value[key])
-                except (TypeError, ValueError) as e:  # noqa: PERF203
+                except (TypeError, ValueError) as e:
                     _rprefix_member_name(e, attr, key)
                     raise
 

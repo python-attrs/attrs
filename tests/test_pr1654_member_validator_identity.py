@@ -49,7 +49,9 @@ class TestMemberValidatorReceivesTheRealAttribute:
         expected = get_attribute()
         inst = C([1, 2, 3])
 
-        v = deep_iterable(member_validator=lambda i, a, val: seen.append((i, a)))
+        v = deep_iterable(
+            member_validator=lambda i, a, val: seen.append((i, a))
+        )
         v(inst, expected, [1, 2, 3])
 
         # One call per member, and each one got the real instance/attribute.
