@@ -433,9 +433,17 @@ class _DeepMapping:
 
         for key in value:
             if self.key_validator is not None:
-                self.key_validator(inst, attr, key)
+                try:
+                    self.key_validator(inst, attr, key)
+                except (TypeError, ValueError) as e:  # noqa: PERF203
+                    _rprefix_member_name(e, attr, key)
+                    raise
             if self.value_validator is not None:
-                self.value_validator(inst, attr, value[key])
+                try:
+                    self.value_validator(inst, attr, value[key])
+                except (TypeError, ValueError) as e:  # noqa: PERF203
+                    _rprefix_member_name(e, attr, key)
+                    raise
 
     def __repr__(self):
         return f"<deep_mapping validator for objects mapping {self.key_validator!r} to {self.value_validator!r}>"
