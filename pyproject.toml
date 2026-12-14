@@ -67,6 +67,7 @@ docs = [
   "furo",
   "myst-parser",
   "sphinx",
+  "sphinx-llm",
   "sphinx-notfound-page",
   "sphinxcontrib-towncrier",
   "towncrier",

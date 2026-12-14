@@ -5,6 +5,8 @@ import os
 from importlib import metadata
 from pathlib import Path
 
+from docutils import nodes
+
 
 # Set canonical URL from the Read the Docs Domain
 html_baseurl = os.environ.get("READTHEDOCS_CANONICAL_URL", "")
@@ -59,6 +61,7 @@ extensions = [
     "sphinx.ext.todo",
     "notfound.extension",
     "sphinxcontrib.towncrier",
+    "sphinx_llm.txt",
 ]
 
 myst_enable_extensions = [
@@ -121,6 +124,16 @@ html_theme_options = {
     },
 }
 html_css_files = ["custom.css"]
+
+llms_txt_description = metadata.metadata("attrs")["Summary"]
+llms_txt_exclude = ["changelog"]
+llms_txt_full_build = True
+# Write one Markdown copy per page (page.md) instead of two.
+llms_txt_suffix_mode = "replace"
+# The Markdown builder can't render these nodes and warns about them.
+llms_txt_suppress_unknown_node_warnings = ["admonition"]
+# Links are relative without a canonical URL, so local builds work too.
+markdown_http_base = html_baseurl
 
 
 # The name of an image file (within the static path) to use as favicon of the
@@ -197,3 +210,24 @@ towncrier_draft_autoversion_mode = "draft"
 towncrier_draft_include_empty = True
 towncrier_draft_working_directory = PROJECT_ROOT_DIR
 towncrier_draft_config_path = "pyproject.toml"
+
+
+# sphinx-markdown-builder 0.6.11 can't render abbreviation nodes, so the
+# Markdown pages lose the keyword-only "*" in signatures. Remove
+# _keep_children(), setup(), and the import of nodes once a release contains
+# https://github.com/liran-funaro/sphinx-markdown-builder/pull/93
+def _keep_children(self, node):
+    """
+    Render only the children of *node*.
+    """
+
+
+def setup(app):
+    """
+    Keep the keyword-only "*" in the signatures of the Markdown pages.
+    """
+    app.add_node(
+        nodes.abbreviation,
+        override=True,
+        markdown=(_keep_children, _keep_children),
+    )
