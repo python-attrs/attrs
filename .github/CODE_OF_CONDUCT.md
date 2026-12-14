@@ -14,3 +14,11 @@ If you need to raise a Code of Conduct report, you may do so privately by email 
 Reports will be treated confidentially.
 
 Alternately you can make a [report to the Python Software Foundation](https://policies.python.org/python.org/code-of-conduct/Procedures-for-Reporting-Incidents/).
+
+
+## AI policy
+
+Our AI policy is lenient, but we take it seriously.
+This project is a place for humans, therefore unequivocal AI slop and automated interactions are handled swiftly and silently.
+
+There are no warnings and there are no discussions.
