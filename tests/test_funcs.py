@@ -5,6 +5,7 @@ Tests for `attr._funcs`.
 """
 
 import re
+import weakref
 
 from collections import OrderedDict
 from typing import Generic, NamedTuple, TypeVar
@@ -99,6 +100,20 @@ class TestAsDict:
         outer = C({1: {2: inner}}, None)
 
         assert {"x": {1: {2: {"x": 1, "y": 2}}}, "y": None} == asdict(outer)
+
+    def test_weakref_proxy(self, C):
+        """
+        asdict converts proxied attrs instances in fields, list items, and
+        dictionary values to dictionaries.
+        """
+        target = C(1, 2)
+        proxy = weakref.proxy(target)
+        outer = C(proxy, [proxy, {"item": proxy}])
+        expected = {"x": 1, "y": 2}
+
+        assert {"x": expected, "y": [expected, {"item": expected}]} == asdict(
+            outer
+        )
 
     @given(nested_classes, st.sampled_from(MAPPING_TYPES))
     def test_recurse_property(self, cls, dict_class):
@@ -408,6 +423,16 @@ class TestAsTuple:
         res = astuple(C(1, {"a": C(4, 5)}), tuple_factory=tuple_factory)
         assert tuple_factory([1, {"a": tuple_factory([4, 5])}]) == res
         assert isinstance(res, tuple_factory)
+
+    def test_weakref_proxy_in_collections(self, C):
+        """
+        astuple converts proxied attrs instances in lists and dictionaries
+        to tuples.
+        """
+        target = C(1, 2)
+        proxy = weakref.proxy(target)
+
+        assert ([(1, 2)], {"x": (1, 2)}) == astuple(C([proxy], {"x": proxy}))
 
     @pytest.mark.parametrize("retain", [False, True])
     @pytest.mark.parametrize("container", MAPPING_TYPES)
