@@ -74,6 +74,7 @@ def asdict(
     ..  versionadded:: 20.3.0 *value_serializer*
     ..  versionadded:: 21.3.0
         If a dict has a collection for a key, it is serialized as a tuple.
+    ..  versionchanged:: 26.2.0
     """
     attrs = fields(inst.__class__)
     rv = dict_factory()
@@ -89,7 +90,7 @@ def asdict(
             value_type = type(v)
             if value_type in _ATOMIC_TYPES:
                 rv[a.name] = v
-            elif has(value_type):
+            elif has(v.__class__):
                 rv[a.name] = asdict(
                     v,
                     recurse=True,
@@ -165,7 +166,7 @@ def _asdict_anything(
         rv = val
         if value_serializer is not None:
             rv = value_serializer(None, None, rv)
-    elif getattr(val_type, "__attrs_attrs__", None) is not None:
+    elif getattr(val.__class__, "__attrs_attrs__", None) is not None:
         # Attrs class.
         rv = asdict(
             val,
