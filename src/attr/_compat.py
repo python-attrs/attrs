@@ -14,6 +14,27 @@ PY_3_13_PLUS = sys.version_info[:2] >= (3, 13)
 PY_3_14_PLUS = sys.version_info[:2] >= (3, 14)
 
 
+if sys.version_info < (3, 15):
+
+    class sentinel:
+        """
+        Minimal backport of Python 3.15's sentinel for module-level constants.
+        """
+
+        def __init__(self, name: str, /) -> None:
+            self.__name__ = name
+            self.__module__ = sys._getframe(1).f_globals["__name__"]
+
+        def __repr__(self) -> str:
+            return self.__name__
+
+        def __reduce__(self) -> str:
+            return self.__name__
+
+else:
+    from builtins import sentinel  # noqa: F401
+
+
 if PY_3_14_PLUS:
     # We request forward-ref annotations to not break in the presence of
     # forward references.
