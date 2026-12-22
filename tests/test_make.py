@@ -1431,6 +1431,37 @@ class TestMakeClass:
 
         assert repr(C(1)).startswith("<tests.test_make.C object at 0x")
 
+    @pytest.mark.parametrize(
+        ("name", "reason"),
+        [
+            (42, "is not a valid Python identifier"),
+            ("1st", "is not a valid Python identifier"),
+            ("first-name", "is not a valid Python identifier"),
+            ("class", "is a Python keyword"),
+            ("__debug__", "is reserved by Python"),
+        ],
+    )
+    def test_invalid_field_name(self, name, reason):
+        """
+        make_class() identifies the invalid field and explains why it fails.
+        """
+        with pytest.raises(attrs.exceptions.IllegalFieldNameError) as exc:
+            attrs.make_class("C", [name])
+
+        assert isinstance(exc.value, ValueError)
+        assert f"The field name {name!r} in 'C' {reason}." == str(exc.value)
+
+    def test_invalid_field_name_with_alias(self):
+        """
+        A valid alias cannot fix an invalid field name.
+        """
+        with pytest.raises(attr.exceptions.IllegalFieldNameError) as exc:
+            attrs.make_class("C", {"from": attrs.field(alias="source")})
+
+        assert "The field name 'from' in 'C' is a Python keyword." == str(
+            exc.value
+        )
+
     def test_normalized_unicode_attr_args(self):
         """
         Unicode identifiers are valid in Python.
@@ -2365,6 +2396,76 @@ class TestInitAlias:
     """
     Tests for Attribute alias handling.
     """
+
+    @pytest.mark.parametrize(
+        ("alias", "reason"),
+        [
+            (42, "is not a valid Python identifier"),
+            ("", "is not a valid Python identifier"),
+            ("x,y", "is not a valid Python identifier"),
+            ("1st", "is not a valid Python identifier"),
+            ("for", "is a Python keyword"),
+        ],
+    )
+    def test_invalid_explicit_alias(self, alias, reason):
+        """
+        An invalid explicit alias raises an error that identifies the field.
+        """
+        with pytest.raises(attrs.exceptions.IllegalFieldNameError) as exc:
+
+            @attrs.define
+            class C:
+                x: int = attrs.field(alias=alias, kw_only=True)
+
+        assert f"The alias {alias!r} for field 'x' in 'C' {reason}." == str(
+            exc.value
+        )
+
+    @pytest.mark.parametrize(
+        ("name", "alias", "reason"),
+        [
+            ("_1", "1", "is not a valid Python identifier"),
+            ("_class", "class", "is a Python keyword"),
+            ("___", "", "is not a valid Python identifier"),
+        ],
+    )
+    def test_invalid_default_alias(self, name, alias, reason):
+        """
+        If stripping underscores produces an invalid alias, the error shows
+        how to keep the original name.
+        """
+        with pytest.raises(attrs.exceptions.IllegalFieldNameError) as exc:
+            attrs.make_class("C", [name])
+
+        assert (
+            f"The alias {alias!r} for field {name!r} in 'C' {reason}. "
+            f"Use field(alias={name!r}) to keep the leading underscores."
+        ) == str(exc.value)
+
+    def test_unused_alias(self):
+        """
+        Fields excluded from the initializer do not need a valid alias.
+        """
+
+        @attrs.define
+        class C:
+            _class: int = attrs.field(init=False, default=42)
+
+        assert 42 == C()._class
+
+    def test_transformer_fixes_alias(self):
+        """
+        A field transformer can replace an invalid alias with a soft keyword.
+        """
+
+        def fix_alias(cls, fields):
+            return [a.evolve(alias="match") for a in fields]
+
+        @attrs.define(field_transformer=fix_alias)
+        class C:
+            _1: int
+
+        assert 42 == C(match=42)._1
 
     def test_default_and_specify(self):
         """

@@ -119,6 +119,7 @@ That means that it doesn't matter from which namespace they've been raised and/o
 .. autoexception:: FrozenAttributeError
 .. autoexception:: AttrsAttributeNotFoundError
 .. autoexception:: NotAnAttrsClassError
+.. autoexception:: IllegalFieldNameError
 .. autoexception:: DefaultAlreadySetError
 .. autoexception:: NotCallableError
 .. autoexception:: UnannotatedAttributeError

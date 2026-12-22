@@ -553,8 +553,10 @@ def field(
 
         alias (str | None):
             Override this attribute's parameter name in the generated
-            ``__init__`` method. If left None, default to ``name`` stripped
-            of leading underscores. See `private-attributes`.
+            ``__init__`` method. If *alias* is `None`, *attrs* removes the
+            leading underscores from the attribute name. If *init* is
+            `True`, the alias must be a valid Python parameter name.
+            See `private-attributes`.
 
     .. versionadded:: 20.1.0
     .. versionchanged:: 21.1.0
@@ -569,6 +571,8 @@ def field(
     .. versionchanged:: 26.2.0
        *on_setattr* hooks can now be generator functions that yield exactly
        once.
+       Invalid parameter names now raise
+       `attrs.exceptions.IllegalFieldNameError` when you define the class.
     """
     return attrib(
         default=default,
