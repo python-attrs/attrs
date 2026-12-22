@@ -125,10 +125,10 @@ That means that it doesn't matter from which namespace they've been raised and/o
 
    For example::
 
-       @attr.s(auto_attribs=True)
+       @attrs.define(auto_attribs=True)
        class C:
            x: int
-           y = attr.ib()  # <- ERROR!
+           y = attrs.field()  # Missing type annotation.
 
 
 .. _helpers:
@@ -167,13 +167,13 @@ Helpers
 
    .. doctest::
 
-      >>> @attr.s
+      >>> @define
       ... class C:
-      ...     x = attr.ib()
-      ...     y = attr.ib()
+      ...     x = field()
+      ...     y = field()
       >>> attrs.fields_dict(C)
       {'x': Attribute(name='x', default=NOTHING, validator=None, repr=True, eq=True, eq_key=None, order=True, order_key=None, hash=None, init=True, metadata=mappingproxy({}), type=None, converter=None, kw_only=False, inherited=False, on_setattr=None, alias='x'), 'y': Attribute(name='y', default=NOTHING, validator=None, repr=True, eq=True, eq_key=None, order=True, order_key=None, hash=None, init=True, metadata=mappingproxy({}), type=None, converter=None, kw_only=False, inherited=False, on_setattr=None, alias='y')}
-      >>> attr.fields_dict(C)['y']
+      >>> attrs.fields_dict(C)['y']
       Attribute(name='y', default=NOTHING, validator=None, repr=True, eq=True, eq_key=None, order=True, order_key=None, hash=None, init=True, metadata=mappingproxy({}), type=None, converter=None, kw_only=False, inherited=False, on_setattr=None, alias='y')
       >>> attrs.fields_dict(C)['y'] is attrs.fields(C).y
       True
@@ -695,12 +695,17 @@ All objects from ``attrs.converters`` are also available from ``attr.converters`
 
 .. autofunction:: attrs.converters.pipe
 
-   For convenience, it's also possible to pass a list to `attrs.field` / `attr.ib`'s converter arguments.
+   The *converter* argument of `attrs.field` also accepts a list of converters.
+   Both fields in this example apply the same converters in the same order.
 
-   Thus the following two statements are equivalent::
+   .. doctest::
 
-      x = attrs.field(converter=attrs.converter.pipe(c1, c2, c3))
-      x = attrs.field(converter=[c1, c2, c3])
+      >>> @define
+      ... class C:
+      ...     x = field(converter=attrs.converters.pipe(str.strip, str.lower))
+      ...     y = field(converter=[str.strip, str.lower])
+      >>> C("  HELLO ", "  HELLO ")
+      C(x='hello', y='hello')
 
 .. autofunction:: attrs.converters.optional
 
@@ -782,10 +787,10 @@ All setters in ``attrs.setters`` are also available from ``attr.setters`` (it's 
 
    .. doctest::
 
-     >>> @define(on_setattr=attr.setters.frozen)
+     >>> @define(on_setattr=attrs.setters.frozen)
      ... class C:
      ...     x = field()
-     ...     y = field(on_setattr=attr.setters.NO_OP)
+     ...     y = field(on_setattr=attrs.setters.NO_OP)
      >>> c = C(1, 2)
      >>> c.y = 3
      >>> c.y

@@ -121,10 +121,16 @@ def attrib(
     """
     Create a new field / attribute on a class.
 
-    Identical to `attrs.field`, except it's not keyword-only.
+    Like `attrs.field`, with one extra option.
 
     Consider using `attrs.field` in new code (``attr.ib`` will *never* go away,
     though).
+
+    Args:
+        cmp (bool | ~typing.Callable | None):
+            Set *eq* and *order* together. A callable supplies the key
+            function for both equality and ordering. You cannot combine
+            *cmp* with *eq* or *order*.
 
     ..  warning::
 
@@ -1384,12 +1390,38 @@ def attrs(
     Consider using `attrs.define` / `attrs.frozen` in new code (``attr.s`` will
     *never* go away, though).
 
+    See `attrs.define` for the shared parameters.
+
+    .. caution::
+
+        The two decorators use different defaults.
+
+        ===============  =====================  ==================
+        Parameter        `attr.s`               `attrs.define`
+        ===============  =====================  ==================
+        *auto_attribs*   `False`                `None` (automatic)
+        *auto_detect*    `False`                `True`
+        *auto_exc*       `False`                `True`
+        *force_kw_only*  `True`                 `False`
+        *order*          `None` (follows *eq*)  `False`
+        *slots*          `False`                `True`
+        ===============  =====================  ==================
+
+        With ``on_setattr=None``, `attr.s` adds no class-wide hooks. On
+        mutable classes, `attrs.define` runs converters and validators on
+        assignment.
+
     Args:
+        cmp (bool | None):
+            Set *eq* and *order* together. You cannot combine *cmp* with
+            *eq* or *order*.
+
         collect_by_mro (bool):
             If True, *attrs* collects attributes from base classes correctly
             according to the `method resolution order
             <https://docs.python.org/3/howto/mro.html>`_. If False, *attrs*
             will mimic the (wrong) behavior of `dataclasses` and :pep:`681`.
+            `attrs.define` always follows the method resolution order.
 
             See also `issue #428
             <https://github.com/python-attrs/attrs/issues/428>`_.
@@ -1399,12 +1431,6 @@ def attrs(
             automatically detect that.  This argument allows to set a custom
             name for a more meaningful ``repr`` output.  This argument is
             pointless in Python 3 and is therefore deprecated.
-
-    .. caution::
-        Refer to `attrs.define` for the rest of the parameters, but note that they
-        can have different defaults.
-
-        Notably, leaving *on_setattr* as `None` will **not** add any hooks.
 
     .. versionadded:: 16.0.0 *slots*
     .. versionadded:: 16.1.0 *frozen*
@@ -2467,8 +2493,10 @@ class Attribute:
 
        You should never instantiate this class yourself.
 
-    The class has *all* arguments of `attr.ib` (except for ``factory`` which is
-    only syntactic sugar for ``default=Factory(...)`` plus the following:
+    Each `attrs.field` argument has a corresponding property except *factory*.
+    If you pass a factory, ``default`` holds an `attrs.Factory` instance.
+
+    The following properties describe the field after class creation.
 
     - ``name`` (`str`): The name of the attribute.
     - ``alias`` (`str`): The __init__ parameter name of the attribute, after
@@ -2477,22 +2505,14 @@ class Attribute:
       generated (``True``) or explicitly provided by the user (``False``).
     - ``inherited`` (`bool`): Whether or not that attribute has been inherited
       from a base class.
-    - ``eq_key`` and ``order_key`` (`typing.Callable` or `None`): The
-      callables that are used for comparing and ordering objects by this
-      attribute, respectively. These are set by passing a callable to
-      `attr.ib`'s ``eq``, ``order``, or ``cmp`` arguments. See also
+    - ``eq_key`` and ``order_key`` (`typing.Callable` or `None`): The key
+      functions for equality and ordering. To set them, pass callables to
+      the *eq* and *order* arguments of `attrs.field`. See also
       :ref:`comparison customization <custom-comparison>`.
 
-    Instances of this class are frequently used for introspection purposes
-    like:
-
-    - `fields` returns a tuple of them.
-    - Validators get them passed as the first argument.
-    - The :ref:`field transformer <transform-fields>` hook receives a list of
-      them.
-    - The ``alias`` property exposes the __init__ parameter name of the field,
-      with any overrides and default private-attribute handling applied.
-
+    `attrs.fields` returns a tuple of these objects. Validators receive the
+    corresponding `attrs.Attribute` as their second argument. The
+    :ref:`field transformer <transform-fields>` hook receives a list of them.
 
     .. versionadded:: 20.1.0 *inherited*
     .. versionadded:: 20.1.0 *on_setattr*
@@ -2501,8 +2521,6 @@ class Attribute:
     .. versionadded:: 21.1.0 *eq_key* and *order_key*
     .. versionadded:: 22.2.0 *alias*
     .. versionadded:: 26.1.0 *alias_is_default*
-
-    For the full version history of the fields, see `attr.ib`.
     """
 
     # These slots must NOT be reordered because we use them later for
@@ -3266,12 +3284,9 @@ def make_class(
 
     .. note::
 
-        ``make_class()`` is a thin wrapper around `attr.s`, not `attrs.define`
-        which means that it doesn't come with some of the improved defaults.
-
-        For example, if you want the same ``on_setattr`` behavior as in
-        `attrs.define`, you have to pass the hooks yourself: ``make_class(...,
-        on_setattr=setters.pipe(setters.convert, setters.validate)``
+        This function wraps `attr.s` and uses its defaults. To run converters
+        and validators on assignment as `attrs.define` does, pass
+        ``on_setattr=[attrs.setters.convert, attrs.setters.validate]``.
 
     .. warning::
 
@@ -3283,19 +3298,16 @@ def make_class(
         name (str): The name for the new class.
 
         attrs (list | dict):
-            A list of names or a dictionary of mappings of names to `attr.ib`\
-            s / `attrs.field`\ s.
-
-            The order is deduced from the order of the names or attributes
-            inside *attrs*.  Otherwise the order of the definition of the
-            attributes is used.
+            A list of field names or a dictionary that maps names to the
+            return values of `attrs.field`. The order of the names determines
+            the order of the fields.
 
         bases (tuple[type, ...]): Classes that the new class will subclass.
 
         class_body (dict):
             An optional dictionary of class attributes for the new class.
 
-        attributes_arguments: Passed unmodified to `attr.s`.
+        attributes_arguments: Additional keyword arguments for `attr.s`.
 
     Returns:
         type: A new class with *attrs*.

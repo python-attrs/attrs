@@ -269,34 +269,24 @@ def define(
             (this is usually what you want).
 
         auto_attribs (bool | None):
-            If True, look at type annotations to determine which attributes to
-            use, like `dataclasses`. If False, it will only look for explicit
-            :func:`field` class attributes, like classic *attrs*.
+            If `True`, *attrs* collects fields from type annotations and
+            ignores `typing.ClassVar` annotations. If a field defined with
+            `attrs.field` lacks a type annotation, *attrs* raises
+            `attrs.exceptions.UnannotatedAttributeError`. To allow any type,
+            use ``field_name: typing.Any = field()``.
 
-            If left None, it will guess:
+            If `False`, *attrs* collects only fields defined with
+            `attrs.field`.
 
-            1. If any attributes are annotated and no unannotated
-               `attrs.field`\ s are found, it assumes *auto_attribs=True*.
-            2. Otherwise it assumes *auto_attribs=False* and tries to collect
-               `attrs.field`\ s.
-
-            If *attrs* decides to look at type annotations, **all** fields
-            **must** be annotated. If *attrs* encounters a field that is set to
-            a :func:`field` / `attr.ib` but lacks a type annotation, an
-            `attrs.exceptions.UnannotatedAttributeError` is raised.  Use
-            ``field_name: typing.Any = field(...)`` if you don't want to set a
-            type.
+            If `None` (the default), *attrs* first tries `True`. If any
+            explicit field lacks a type annotation, *attrs* falls back to
+            `False`.
 
             .. warning::
 
-                For features that use the attribute name to create decorators
-                (for example, :ref:`validators <validators>`), you still *must*
-                assign :func:`field` / `attr.ib` to them. Otherwise Python will
-                either not find the name or try to use the default value to
-                call, for example, ``validator`` on it.
-
-            Attributes annotated as `typing.ClassVar`, and attributes that are
-            neither annotated nor set to an `field()` are **ignored**.
+                To use a decorator such as ``@x.validator``, define the field
+                with ``x: int = field()``. A type annotation alone does not
+                bind the name ``x`` in the class body. See :ref:`validators`.
 
         these (dict[str, object]):
             A dictionary of name to the (private) return value of `field()`
@@ -335,28 +325,6 @@ def define(
     .. versionchanged:: 26.2.0
        *on_setattr* hooks can now be generator functions that yield exactly
        once.
-
-    .. note::
-
-        The main differences to the classic `attr.s` are:
-
-        - Automatically detect whether or not *auto_attribs* should be `True`
-          (c.f. *auto_attribs* parameter).
-        - Converters and validators run when attributes are set by default --
-          if *frozen* is `False`.
-        - *slots=True*
-
-          Usually, this has only upsides and few visible effects in everyday
-          programming. But it *can* lead to some surprising behaviors, so
-          please make sure to read :term:`slotted classes`.
-
-        - *auto_exc=True*
-        - *auto_detect=True*
-        - *order=False*
-        - *force_kw_only=False*
-        - Some options that were only relevant on Python 2 or were kept around
-          for backwards-compatibility have been removed.
-
     """
 
     def do_it(cls, auto_attribs):
@@ -473,12 +441,12 @@ def field(
             .. seealso:: `defaults`
 
         factory (~typing.Callable):
-            Syntactic sugar for ``default=attr.Factory(factory)``.
+            Shorthand for ``default=attrs.Factory(factory)``.
 
         validator (~typing.Callable | list[~typing.Callable]):
             Callable that is called by *attrs*-generated ``__init__`` methods
             after the instance has been initialized.  They receive the
-            initialized instance, the :func:`~attrs.Attribute`, and the passed
+            initialized instance, the :class:`~attrs.Attribute`, and the passed
             value.
 
             The return value is *not* inspected so the validator has to throw
@@ -490,8 +458,7 @@ def field(
             Validators can be globally disabled and re-enabled using
             `attrs.validators.get_disabled` / `attrs.validators.set_disabled`.
 
-            The validator can also be set using decorator notation as shown
-            below.
+            You can also define a validator with a decorator.
 
             .. seealso:: :ref:`validators`
 
@@ -504,20 +471,22 @@ def field(
             which means it will be used directly *instead* of calling
             ``repr()`` (the default).
 
-        eq (bool | ~typing.Callable):
-            If True (default), include this attribute in the generated
-            ``__eq__`` and ``__ne__`` methods that check two instances for
-            equality. To override how the attribute value is compared, pass a
-            callable that takes a single value and returns the value to be
-            compared.
+        eq (bool | ~typing.Callable | None):
+            If `True` or `None` (the default), include this attribute in the
+            generated ``__eq__`` and ``__ne__`` methods.
+
+            To customize equality, pass a callable that takes the attribute
+            value and returns the key to compare.
 
             .. seealso:: `comparison`
 
-        order (bool | ~typing.Callable):
-            If True (default), include this attributes in the generated
-            ``__lt__``, ``__le__``, ``__gt__`` and ``__ge__`` methods. To
-            override how the attribute value is ordered, pass a callable that
-            takes a single value and returns the value to be ordered.
+        order (bool | ~typing.Callable | None):
+            If `True`, include this attribute in the generated ``__lt__``,
+            ``__le__``, ``__gt__``, and ``__ge__`` methods. If `None` (the
+            default), use the value of *eq*, including its key function.
+
+            To customize the order, pass a callable that takes the attribute
+            value and returns the key to compare.
 
             .. seealso:: `comparison`
 
@@ -574,14 +543,13 @@ def field(
             mirror the setting from `attrs.define`.
 
         on_setattr (~typing.Callable | list[~typing.Callable] | None | ~typing.Literal[attrs.setters.NO_OP]):
-            Allows to overwrite the *on_setattr* setting from `attr.s`. If left
-            None, the *on_setattr* value from `attrs.define` is used. Set to
-            `attrs.setters.NO_OP` to run **no** `setattr` hooks for this
-            attribute -- regardless of the setting in `define()`.
+            Override the *on_setattr* setting from `attrs.define` for this
+            attribute. If `None` (the default), use the class setting. To
+            disable all hooks for this attribute, use `attrs.setters.NO_OP`.
 
-            May be a generator function that yields exactly once and runs
-            before and after the assignment and its yield value is used as the
-            new value.
+            A generator hook must yield exactly once. It runs before and
+            after the assignment. The value it yields becomes the new
+            attribute value.
 
         alias (str | None):
             Override this attribute's parameter name in the generated
@@ -590,7 +558,7 @@ def field(
 
     .. versionadded:: 20.1.0
     .. versionchanged:: 21.1.0
-       *eq*, *order*, and *cmp* also accept a custom callable
+       *eq* and *order* also accept a custom callable.
     .. versionadded:: 22.2.0 *alias*
     .. versionadded:: 23.1.0
        The *type* parameter has been re-added; mostly for `attrs.make_class`.
@@ -601,10 +569,6 @@ def field(
     .. versionchanged:: 26.2.0
        *on_setattr* hooks can now be generator functions that yield exactly
        once.
-
-    .. seealso::
-
-       `attr.ib`
     """
     return attrib(
         default=default,
@@ -626,10 +590,40 @@ def field(
 
 def asdict(inst, *, recurse=True, filter=None, value_serializer=None):
     """
-    Same as `attr.asdict`, except that collections types are always retained
-    and dict is always used as *dict_factory*.
+    Return the attributes of *inst* as a dictionary.
+
+    Args:
+        inst: An instance of an *attrs* class.
+
+        recurse (bool):
+            If `True` (the default), also convert nested *attrs* instances to
+            dictionaries, including those in collections. Lists, tuples, sets,
+            and frozensets keep their types. Dictionary subclasses become
+            plain dictionaries.
+
+        filter (~typing.Callable | None):
+            A callable that takes an `attrs.Attribute` and its value. It
+            returns `True` to include the attribute or `False` to omit it.
+            See `attrs.filters.include` and `attrs.filters.exclude`.
+
+        value_serializer (~typing.Callable | None):
+            A hook that takes the current instance, the `attrs.Attribute`,
+            and its value. It runs after the optional *filter* and returns
+            the value to serialize.
+
+            For calls on collection items, including dictionary keys and
+            values, the first two arguments are `None`.
+
+    Returns:
+        dict: A dictionary that maps attribute names to their values.
+
+    Raises:
+        attrs.exceptions.NotAnAttrsClassError:
+            If *inst* is not an instance of an *attrs* class.
 
     .. versionadded:: 21.3.0
+    .. versionchanged:: 26.2.0
+       Also recurse into *attrs* instances behind a `weakref.proxy`.
     """
     return _asdict(
         inst=inst,
@@ -642,8 +636,27 @@ def asdict(inst, *, recurse=True, filter=None, value_serializer=None):
 
 def astuple(inst, *, recurse=True, filter=None):
     """
-    Same as `attr.astuple`, except that collections types are always retained
-    and `tuple` is always used as the *tuple_factory*.
+    Return the attribute values of *inst* as a tuple.
+
+    Args:
+        inst: An instance of an *attrs* class.
+
+        recurse (bool):
+            If `True` (the default), also convert nested *attrs* instances to
+            tuples. Lists, tuples, sets, frozensets, and dictionaries keep
+            their types.
+
+        filter (~typing.Callable | None):
+            A callable that takes an `attrs.Attribute` and its value. It
+            returns `True` to include the attribute or `False` to omit it.
+            See `attrs.filters.include` and `attrs.filters.exclude`.
+
+    Returns:
+        tuple: The attribute values in the order that `attrs.fields` reports.
+
+    Raises:
+        attrs.exceptions.NotAnAttrsClassError:
+            If *inst* is not an instance of an *attrs* class.
 
     .. versionadded:: 21.3.0
     """

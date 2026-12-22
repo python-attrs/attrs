@@ -32,49 +32,24 @@ def asdict(
     value_serializer=None,
 ):
     """
-    Return the *attrs* attribute values of *inst* as a dict.
-
-    Optionally recurse into other *attrs*-decorated classes.
+    Like `attrs.asdict`, with two extra options.
 
     Args:
-        inst: Instance of an *attrs*-decorated class.
-
-        recurse (bool): Recurse into classes that are also *attrs*-decorated.
-
-        filter (~typing.Callable):
-            A callable whose return code determines whether an attribute or
-            element is included (`True`) or dropped (`False`).  Is called with
-            the `attrs.Attribute` as the first argument and the value as the
-            second argument.
-
         dict_factory (~typing.Callable):
-            A callable to produce dictionaries from.  For example, to produce
-            ordered dictionaries instead of normal Python dictionaries, pass in
-            ``collections.OrderedDict``.
+            A callable that creates each dictionary, such as
+            `collections.OrderedDict`. The default is `dict`.
 
         retain_collection_types (bool):
-            Do not convert to `list` when encountering an attribute whose type
-            is `tuple` or `set`.  Only meaningful if *recurse* is `True`.
-
-        value_serializer (typing.Callable | None):
-            A hook that is called for every attribute or dict key/value.  It
-            receives the current instance, field and value and must return the
-            (updated) value.  The hook is run *after* the optional *filter* has
-            been applied.
-
-    Returns:
-        Return type of *dict_factory*.
-
-    Raises:
-        attrs.exceptions.NotAnAttrsClassError:
-            If *cls* is not an *attrs* class.
+            Set to `True` to keep collection types during recursion, as
+            `attrs.asdict` does. By default, lists, tuples, sets, and
+            frozensets become plain lists, except for dictionary keys.
 
     ..  versionadded:: 16.0.0 *dict_factory*
     ..  versionadded:: 16.1.0 *retain_collection_types*
     ..  versionadded:: 20.3.0 *value_serializer*
     ..  versionadded:: 21.3.0
-        If a dict has a collection for a key, it is serialized as a tuple.
-    ..  versionchanged:: 26.2.0
+        If *retain_collection_types* is `False`, collections used as dictionary
+        keys become tuples.
     """
     attrs = fields(inst.__class__)
     rv = dict_factory()
@@ -236,37 +211,18 @@ def astuple(
     retain_collection_types=False,
 ):
     """
-    Return the *attrs* attribute values of *inst* as a tuple.
-
-    Optionally recurse into other *attrs*-decorated classes.
+    Like `attrs.astuple`, with two extra options.
 
     Args:
-        inst: Instance of an *attrs*-decorated class.
-
-        recurse (bool):
-            Recurse into classes that are also *attrs*-decorated.
-
-        filter (~typing.Callable):
-            A callable whose return code determines whether an attribute or
-            element is included (`True`) or dropped (`False`).  Is called with
-            the `attrs.Attribute` as the first argument and the value as the
-            second argument.
-
         tuple_factory (~typing.Callable):
-            A callable to produce tuples from. For example, to produce lists
-            instead of tuples.
+            A callable that builds the result from a list of attribute values.
+            The default is `tuple`. Pass `list` to return a list.
 
         retain_collection_types (bool):
-            Do not convert to `list` or `dict` when encountering an attribute
-            which type is `tuple`, `dict` or `set`. Only meaningful if
-            *recurse* is `True`.
-
-    Returns:
-        Return type of *tuple_factory*
-
-    Raises:
-        attrs.exceptions.NotAnAttrsClassError:
-            If *cls* is not an *attrs* class.
+            Set to `True` to keep collection types during recursion, as
+            `attrs.astuple` does. By default, lists, tuples, sets, and
+            frozensets become plain lists. Dictionary subclasses become
+            plain dictionaries.
 
     ..  versionadded:: 16.2.0
     """

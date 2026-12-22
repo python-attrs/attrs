@@ -65,7 +65,10 @@ class C:
     an_array = field(eq=attrs.cmp_using(eq=numpy.array_equal))
 ```
 
-:::{warning}
-Please note that *eq* and *order* are set *independently*, because *order* is `False` by default in {func}`~attrs.define` (but not in {func}`attr.s`).
-You can set both at once by using the *cmp* argument that we've undeprecated just for this use-case.
+:::{note}
+To generate ordering methods, pass `order=True` to {func}`attrs.define`.
+By default, {func}`attrs.field` uses the same key function for ordering as for equality.
+To use a different key for ordering, pass it to the field's *order* argument.
+
+The classic APIs {func}`attr.s` and {func}`attr.ib` also accept *cmp* to set *eq* and *order* together.
 :::
