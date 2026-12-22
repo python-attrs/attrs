@@ -26,7 +26,7 @@ permissions: {}
 jobs:
   codspeed:
     name: Run CodSpeed benchmarks
-    runs-on: ubuntu-latest
+    runs-on: codspeed-macro
 
     steps:
       - uses: actions/checkout@v7.0.1
@@ -40,7 +40,7 @@ jobs:
       - name: Run CodSpeed benchmarks
         uses: CodSpeedHQ/action@v5.8.3
         with:
-          mode: simulation
+          mode: walltime
           run: >
             uv run --only-group tox
             tox run -e codspeed
