@@ -52,6 +52,15 @@ class NotAnAttrsClassError(ValueError):
     """
 
 
+class IllegalFieldNameError(ValueError):
+    """
+    A field has an invalid name or an alias that Python cannot use as a
+    parameter name.
+
+    .. versionadded:: 26.2.0
+    """
+
+
 class DefaultAlreadySetError(RuntimeError):
     """
     A default has been set when defining the field and is attempted to be reset

@@ -84,7 +84,9 @@ As a convenience for this use case, the default behavior of *attrs* is that if y
 <Signature (self, fd: int) -> None>
 ```
 
-Even if you're not using this feature, it's important to be aware of it because it can lead to surprising syntax errors:
+However, removing leading underscores can turn a valid field name into an invalid parameter name.
+For example, `_1` becomes `1` and `_class` becomes the Python keyword `class`.
+In both cases, *attrs* raises {exc}`attrs.exceptions.IllegalFieldNameError` when you define the class.
 
 ```{doctest}
 >>> @define
@@ -92,14 +94,10 @@ Even if you're not using this feature, it's important to be aware of it because 
 ...    _1: int
 Traceback (most recent call last):
    ...
-SyntaxError: invalid syntax
+attr.exceptions.IllegalFieldNameError: The alias '1' for field '_1' in 'C' is not a valid Python identifier. Use field(alias='_1') to keep the leading underscores.
 ```
 
-In this case a valid attribute name `_1` got transformed into an invalid argument name `1`.
-
-Whether this feature is useful to you is a matter of taste.
-If your taste differs, you can use the *alias* argument to {func}`attrs.field` to explicitly set the argument name.
-This can be used to override private attribute handling, or make other arbitrary changes to `__init__` argument names.
+Use the *alias* argument to {func}`attrs.field` to keep the original field name or choose another valid parameter name.
 
 ```{doctest}
 >>> from attrs import field

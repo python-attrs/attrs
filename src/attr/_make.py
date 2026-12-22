@@ -14,6 +14,7 @@ import weakref
 
 from collections.abc import Callable, Mapping
 from functools import cached_property
+from keyword import iskeyword
 from typing import Any, NamedTuple, TypeVar
 
 # We need to import _compat itself in addition to the _compat members to avoid
@@ -30,6 +31,7 @@ from ._compat import (
 from .exceptions import (
     DefaultAlreadySetError,
     FrozenInstanceError,
+    IllegalFieldNameError,
     NotAnAttrsClassError,
     UnannotatedAttributeError,
 )
@@ -384,6 +386,27 @@ def _collect_base_attrs_broken(cls, taken_attr_names):
     return base_attrs, base_attr_map
 
 
+def _invalid_name_reason(name: object) -> str | None:
+    """
+    Return the reason Python rejects *name*, or None for a valid name.
+    """
+    if not isinstance(name, str) or not name.isidentifier():
+        return "is not a valid Python identifier"
+    if iskeyword(name):
+        return "is a Python keyword"
+    if name == "__debug__":
+        return "is reserved by Python"
+
+    return None
+
+
+def _set_default_alias(a: Attribute) -> None:
+    # Evolve is very slow, so we hold our nose and do it dirty.
+    set_attr = _OBJ_SETATTR.__get__(a)
+    set_attr("alias", _default_init_alias_for(a.name))
+    set_attr("alias_is_default", True)
+
+
 def _transform_attrs(
     cls,
     these,
@@ -471,17 +494,38 @@ def _transform_attrs(
 
     attrs = base_attrs + own_attrs
 
-    # Resolve default field alias before executing field_transformer, so that
-    # the transformer receives fully populated Attribute objects with usable
-    # alias values.
-    for a in attrs:
-        if not a.alias:
-            # Evolve is very slow, so we hold our nose and do it dirty.
-            _OBJ_SETATTR.__get__(a)("alias", _default_init_alias_for(a.name))
-            _OBJ_SETATTR.__get__(a)("alias_is_default", True)
-
     if field_transformer is not None:
+        # Transformers need the default aliases and can change them.
+        for a in attrs:
+            if a.alias is None and isinstance(a.name, str):
+                _set_default_alias(a)
+
         attrs = tuple(field_transformer(cls, attrs))
+
+    # Only the final field names and aliases appear in generated code.
+    for a in attrs:
+        if reason := _invalid_name_reason(a.name):
+            msg = f"The field name {a.name!r} in {cls.__name__!r} {reason}."
+            raise IllegalFieldNameError(msg)
+
+        if a.alias is None:
+            _set_default_alias(a)
+
+        if (
+            a.init
+            and a.alias != a.name
+            and (reason := _invalid_name_reason(a.alias))
+        ):
+            msg = (
+                f"The alias {a.alias!r} for field {a.name!r} "
+                f"in {cls.__name__!r} {reason}."
+            )
+            if a.alias_is_default:
+                msg += (
+                    f" Use field(alias={a.name!r}) to keep the leading "
+                    "underscores."
+                )
+            raise IllegalFieldNameError(msg)
 
     # Check attr order after executing the field_transformer.
     # Mandatory vs non-mandatory attr order only matters when they are part of
@@ -496,13 +540,6 @@ def _transform_attrs(
 
         if had_default is False and a.default is not NOTHING:
             had_default = True
-
-    # Resolve default field alias for any new attributes that the
-    # field_transformer may have added without setting an alias.
-    for a in attrs:
-        if not a.alias:
-            _OBJ_SETATTR.__get__(a)("alias", _default_init_alias_for(a.name))
-            _OBJ_SETATTR.__get__(a)("alias_is_default", True)
 
     # Create AttrsClass *after* applying the field_transformer since it may
     # add or remove attributes!
@@ -3290,9 +3327,8 @@ def make_class(
 
     .. warning::
 
-        It is *your* duty to ensure that the class name and the attribute names
-        are valid identifiers. ``make_class()`` will *not* validate them for
-        you.
+        Choose a valid Python identifier for the class name.
+        ``make_class()`` does not validate the class name.
 
     Args:
         name (str): The name for the new class.
@@ -3312,10 +3348,17 @@ def make_class(
     Returns:
         type: A new class with *attrs*.
 
+    Raises:
+        attrs.exceptions.IllegalFieldNameError:
+            If a field name or initializer parameter name is invalid.
+
     .. versionadded:: 17.1.0 *bases*
     .. versionchanged:: 18.1.0 If *attrs* is ordered, the order is retained.
     .. versionchanged:: 23.2.0 *class_body*
     .. versionchanged:: 25.2.0 Class names can now be unicode.
+    .. versionchanged:: 26.2.0
+       Invalid field names and initializer parameter names raise
+       `attrs.exceptions.IllegalFieldNameError`.
     """
     # Class identifiers are converted into the normal form NFKC while parsing
     name = unicodedata.normalize("NFKC", name)
