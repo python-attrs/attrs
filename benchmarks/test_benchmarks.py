@@ -5,7 +5,6 @@ Benchmark attrs using CodSpeed.
 from __future__ import annotations
 
 import functools
-import time
 
 import pytest
 
@@ -218,7 +217,6 @@ class TestCachedProperties:
 
         @functools.cached_property
         def cached(self):
-            time.sleep(0.1)
             return 42
 
     @attrs.define(slots=False)
@@ -227,7 +225,6 @@ class TestCachedProperties:
 
         @functools.cached_property
         def cached(self):
-            time.sleep(0.1)
             return 42
 
     def test_first_access(self):
