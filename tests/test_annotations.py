@@ -4,6 +4,7 @@
 Tests for PEP-526 type annotations.
 """
 
+import dataclasses
 import sys
 import types
 import typing
@@ -51,6 +52,30 @@ class TestAnnotations:
         @attrs.define
         class C:
             x: "attrs.KW_ONLY_SUFFIX"
+            _: marker
+            y: int
+
+        assert (1, 2) == attrs.astuple(C(1, y=2))
+        with pytest.raises(TypeError):
+            C(1, 2)
+
+    @pytest.mark.parametrize(
+        "marker",
+        [
+            dataclasses.KW_ONLY,
+            "dataclasses.KW_ONLY",
+            typing.ForwardRef("dataclasses.KW_ONLY"),
+        ],
+    )
+    def test_dataclasses_kw_only(self, marker):
+        """
+        The marker from dataclasses works too, because the typing spec allows
+        it in all classes that use dataclass_transform.
+        """
+
+        @attrs.define
+        class C:
+            x: int
             _: marker
             y: int
 

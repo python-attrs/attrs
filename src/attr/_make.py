@@ -58,6 +58,12 @@ _EMPTY_METADATA_SINGLETON = types.MappingProxyType({})
 _SENTINEL = sentinel("_SENTINEL")
 
 KW_ONLY = sentinel("KW_ONLY")
+_KW_ONLY_NAMES = (
+    "KW_ONLY",
+    "attr.KW_ONLY",
+    "attrs.KW_ONLY",
+    "dataclasses.KW_ONLY",
+)
 
 _DEFAULT_ON_SETATTR = setters.pipe(setters.convert, setters.validate)
 
@@ -326,9 +332,14 @@ def _is_kw_only(annot: object) -> bool:
     Recognize the KW_ONLY marker without evaluating string annotations.
     """
     annot = getattr(annot, "__forward_arg__", annot)
-    return annot is KW_ONLY or (
-        isinstance(annot, str)
-        and annot.strip("'\"") in ("KW_ONLY", "attr.KW_ONLY", "attrs.KW_ONLY")
+    if isinstance(annot, str):
+        return annot.strip("'\"") in _KW_ONLY_NAMES
+
+    # The typing spec allows dataclasses.KW_ONLY in all classes that use
+    # dataclass_transform so we begrudgingly do it too. Importing dataclasses
+    # is slow, but anyone who passes its marker has already done it.
+    return annot is KW_ONLY or annot is getattr(
+        sys.modules.get("dataclasses"), "KW_ONLY", KW_ONLY
     )
 
 
