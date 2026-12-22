@@ -57,6 +57,8 @@ _EMPTY_METADATA_SINGLETON = types.MappingProxyType({})
 # Unique object for unequivocal getattr() defaults.
 _SENTINEL = sentinel("_SENTINEL")
 
+KW_ONLY = sentinel("KW_ONLY")
+
 _DEFAULT_ON_SETATTR = setters.pipe(setters.convert, setters.validate)
 
 
@@ -319,6 +321,17 @@ def _is_class_var(annot):
     return annot.startswith(_CLASSVAR_PREFIXES)
 
 
+def _is_kw_only(annot: object) -> bool:
+    """
+    Recognize the KW_ONLY marker without evaluating string annotations.
+    """
+    annot = getattr(annot, "__forward_arg__", annot)
+    return annot is KW_ONLY or (
+        isinstance(annot, str)
+        and annot.strip("'\"") in ("KW_ONLY", "attr.KW_ONLY", "attrs.KW_ONLY")
+    )
+
+
 def _has_own_attribute(cls, attrib_name):
     """
     Check whether *cls* defines *attrib_name* (and doesn't just inherit it).
@@ -428,9 +441,10 @@ def _transform_attrs(
     """
     cd = cls.__dict__
     anns = _get_annotations(cls)
+    default_kw_only = kw_only is not ClassProps.KeywordOnly.NO
 
     if these is not None:
-        ca_list = list(these.items())
+        ca_list = [(name, ca, default_kw_only) for name, ca in these.items()]
     elif auto_attribs is True:
         ca_names = {
             name
@@ -439,15 +453,35 @@ def _transform_attrs(
         }
         ca_list = []
         annot_names = set()
+        kw_only_marker = None
         for attr_name, type in anns.items():
             if _is_class_var(type):
                 continue
             annot_names.add(attr_name)
+            if _is_kw_only(type):
+                if kw_only_marker is not None:
+                    msg = (
+                        f"Only one KW_ONLY annotation is allowed in "
+                        f"{cls.__name__!r}. Found {kw_only_marker!r} and "
+                        f"{attr_name!r}."
+                    )
+                    raise TypeError(msg)
+                if attr_name in ca_names:
+                    msg = (
+                        f"The KW_ONLY annotation {attr_name!r} in "
+                        f"{cls.__name__!r} is not a field and can't have a "
+                        "field() assigned."
+                    )
+                    raise TypeError(msg)
+                kw_only_marker = attr_name
+                default_kw_only = True
+                continue
+
             a = cd.get(attr_name, NOTHING)
 
             if a.__class__ is not _CountingAttr:
                 a = attrib(a)
-            ca_list.append((attr_name, a))
+            ca_list.append((attr_name, a, default_kw_only))
 
         unannotated = ca_names - annot_names
         if unannotated:
@@ -458,10 +492,19 @@ def _transform_attrs(
                 )
                 + "."
             )
+
+        if (
+            not PY_3_11_PLUS
+            and kw_only_marker is not None
+            and anns[kw_only_marker] is not KW_ONLY
+        ):
+            # Python 3.10's get_type_hints() rejects forward references
+            # that resolve to a sentinel. Resolve just the marker here.
+            cls.__annotations__ = {**anns, kw_only_marker: KW_ONLY}
     else:
         ca_list = sorted(
             (
-                (name, attr)
+                (name, attr, default_kw_only)
                 for name, attr in cd.items()
                 if attr.__class__ is _CountingAttr
             ),
@@ -469,15 +512,9 @@ def _transform_attrs(
         )
 
     fca = Attribute.from_counting_attr
-    no = ClassProps.KeywordOnly.NO
     own_attrs = [
-        fca(
-            attr_name,
-            ca,
-            kw_only is not no,
-            anns.get(attr_name),
-        )
-        for attr_name, ca in ca_list
+        fca(name, ca, is_kw_only, anns.get(name))
+        for name, ca, is_kw_only in ca_list
     ]
 
     if collect_by_mro:
@@ -2651,8 +2688,8 @@ class Attribute:
     def from_counting_attr(
         cls, name: str, ca: _CountingAttr, kw_only: bool, type=None
     ):
-        # The 'kw_only' argument is the class-level setting, and is used if the
-        # attribute itself does not explicitly set 'kw_only'.
+        # An explicit field setting overrides the default from the class or
+        # a KW_ONLY marker.
         # type holds the annotated value. deal with conflicts:
         if type is None:
             type = ca.type

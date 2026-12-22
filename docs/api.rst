@@ -92,6 +92,19 @@ Core
       C(x=[1, 2, 3], y={1, 2, 3})
 
 
+.. data:: KW_ONLY
+
+   Use ``_: attrs.KW_ONLY`` to make subsequent fields in the same class keyword-only by default.
+   The marker itself is not a field, therefore you can use any name for the marker.
+
+   The marker applies when *attrs* collects fields from type annotations.
+   Each class can have one marker, even if a base class already has one.
+
+   Use ``field(kw_only=False)`` to allow a positional argument for a specific field after the marker.
+
+   .. versionadded:: 26.2.0
+
+
 .. autodata:: attrs.NOTHING
    :no-value:
 

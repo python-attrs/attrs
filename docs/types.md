@@ -95,6 +95,9 @@ All modern type-checking implementations support that, but in practice it's not 
 
 It's the only type checker that supports old-school *attrs* (`@attr.s` / `attr.ib`, including the *type* parameter), but lacks some modern features.
 
+The Mypy plugin treats {data}`attrs.KW_ONLY` as a regular field.
+If you use Mypy, specify `field(kw_only=True)` on each keyword-only field instead.
+
 
 ### Pyrefly
 

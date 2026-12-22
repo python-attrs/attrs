@@ -14,6 +14,7 @@ from ._cmp import cmp_using
 from ._config import get_run_validators, set_run_validators
 from ._funcs import asdict, assoc, astuple, has, resolve_types
 from ._make import (
+    KW_ONLY,
     NOTHING,
     Attribute,
     Converter,
@@ -43,6 +44,7 @@ class AttrsInstance(Protocol):
 NothingType = Literal[_Nothing.NOTHING]
 
 __all__ = [
+    "KW_ONLY",
     "NOTHING",
     "Attribute",
     "AttrsInstance",

@@ -33,6 +33,47 @@ class TestAnnotations:
     Tests for types derived from variable annotations (PEP-526).
     """
 
+    @pytest.mark.parametrize(
+        "marker",
+        [
+            "KW_ONLY",
+            "attrs.KW_ONLY",
+            "'attr.KW_ONLY'",
+            typing.ForwardRef("attrs.KW_ONLY"),
+        ],
+    )
+    def test_kw_only_annotation(self, marker):
+        """
+        String annotations and forward references can mark keyword-only
+        fields. Similar names remain ordinary annotations.
+        """
+
+        @attrs.define
+        class C:
+            x: "attrs.KW_ONLY_SUFFIX"
+            _: marker
+            y: int
+
+        assert (1, 2) == attrs.astuple(C(1, y=2))
+        with pytest.raises(TypeError):
+            C(1, 2)
+
+    def test_resolve_kw_only(self, slots):
+        """
+        A quoted KW_ONLY marker allows type resolution without changes to
+        the original annotation dictionary.
+        """
+        annotations = {"_": "attrs.KW_ONLY", "x": "int"}
+
+        @attrs.resolve_types
+        @attrs.define(slots=slots)
+        class C:
+            __annotations__ = annotations
+
+        assert "attrs.KW_ONLY" == annotations["_"]
+        assert int is attrs.fields(C).x.type
+        assert 1 == C(x=1).x
+
     def test_basic_annotations(self):
         """
         Sets the `Attribute.type` attr from basic type annotations.

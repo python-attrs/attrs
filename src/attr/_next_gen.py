@@ -224,7 +224,8 @@ def define(
             explicitly set ``kw_only=False`` are not affected; base class
             attributes are also not affected.
 
-            Also see *force_kw_only*.
+            To make only the fields after a specific point keyword-only,
+            use `attrs.KW_ONLY`. See also *force_kw_only*.
 
         weakref_slot (bool):
             Make instances weak-referenceable.  This has no effect unless
@@ -539,8 +540,9 @@ def field(
 
         kw_only (bool | None):
             Make this attribute keyword-only in the generated ``__init__`` (if
-            *init* is False, this parameter is ignored).  If None (default),
-            mirror the setting from `attrs.define`.
+            *init* is False, this parameter is ignored). If None (default),
+            use the default from `attrs.define` or a preceding
+            `attrs.KW_ONLY` marker.
 
         on_setattr (~typing.Callable | list[~typing.Callable] | None | ~typing.Literal[attrs.setters.NO_OP]):
             Override the *on_setattr* setting from `attrs.define` for this

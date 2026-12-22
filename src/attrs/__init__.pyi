@@ -27,6 +27,7 @@ from attr import fields as fields
 from attr import fields_dict as fields_dict
 from attr import filters as filters
 from attr import has as has
+from attr import KW_ONLY as KW_ONLY
 from attr import make_class as make_class
 from attr import NOTHING as NOTHING
 from attr import resolve_types as resolve_types

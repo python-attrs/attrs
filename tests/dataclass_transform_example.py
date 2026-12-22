@@ -17,6 +17,17 @@ class Define:
 reveal_type(Define.__init__)  # noqa: F821
 
 
+@attrs.define
+class WithKeywordOnly:
+    x: int = 0
+    _: attrs.KW_ONLY
+    y: str
+
+
+WithKeywordOnly(y="a")
+reveal_type(WithKeywordOnly.__init__)  # noqa: F821
+
+
 @attr.define()
 class DefineConverter:
     with_converter: int = attr.field(converter=int)

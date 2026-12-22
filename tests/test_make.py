@@ -1032,6 +1032,96 @@ class TestKeywordOnlyAttributes:
     Tests for keyword-only attributes.
     """
 
+    def test_kw_only_marker(self, slots):
+        """
+        KW_ONLY makes subsequent fields keyword-only without adding a field.
+        """
+
+        @attrs.define(slots=slots)
+        class C:
+            x: int = 1
+            _: attrs.KW_ONLY
+            y: int
+            z: int = attrs.field(default=3)
+
+        assert {"x": 1, "y": 2, "z": 3} == attrs.asdict(C(y=2))
+        assert ("x",) == C.__match_args__
+        assert ("x", "y", "z") == tuple(attrs.fields_dict(C))
+        assert ["x", "y", "z"] == list(inspect.signature(C).parameters)
+        with pytest.raises(TypeError):
+            C(1, 2)
+
+    def test_kw_only_marker_inheritance(self):
+        """
+        Each class has its own marker. An explicit kw_only=False overrides
+        the marker for one field.
+        """
+
+        @attr.s(auto_attribs=True)
+        class Base:
+            x: int = 15
+            separator: attr.KW_ONLY
+            y: int = 0
+
+        @attrs.define
+        class Child(Base):
+            z: int = 10
+            _: attrs.KW_ONLY
+            t: int = attrs.field(kw_only=False, default=0)
+            w: int
+
+        c = Child(1, 2, 3, y=4, w=5)
+
+        assert (1, 4, 2, 3, 5) == attrs.astuple(c)
+        assert ("x", "z", "t") == Child.__match_args__
+        assert ["x", "z", "t", "y", "w"] == list(
+            inspect.signature(Child).parameters
+        )
+
+    def test_duplicate_kw_only_marker(self):
+        """
+        A second KW_ONLY annotation in the same class raises TypeError.
+        """
+        with pytest.raises(TypeError, match="KW_ONLY"):
+
+            @attrs.define
+            class C:
+                first: attrs.KW_ONLY
+                x: int
+                second: attrs.KW_ONLY
+
+    def test_kw_only_marker_with_field(self):
+        """
+        Assigning a field to a KW_ONLY marker raises TypeError because the
+        marker is not a field.
+        """
+        with pytest.raises(
+            TypeError, match="KW_ONLY annotation '_' in 'C' is not a field"
+        ):
+
+            @attrs.define
+            class C:
+                _: attrs.KW_ONLY = attrs.field(default=3)
+                x: int
+
+    def test_kw_only_marker_in_transformer(self):
+        """
+        A field transformer sees the final keyword-only defaults and can
+        override them.
+        """
+
+        def transform(cls, fields):
+            (x,) = fields
+            assert x.kw_only
+            return [x.evolve(kw_only=False)]
+
+        @attrs.frozen(field_transformer=transform)
+        class C:
+            _: attrs.KW_ONLY
+            x: int
+
+        assert 1 == C(1).x
+
     def test_adds_keyword_only_arguments(self):
         """
         Attributes can be added as keyword-only.
