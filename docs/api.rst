@@ -269,9 +269,24 @@ Helpers
 
 .. autofunction:: include
 
+   For example:
+
+   .. doctest::
+
+      >>> @define
+      ... class User:
+      ...     id: int
+      ...     name: str
+      ...     email: str
+      >>> user = User(42, "Jane", "jane@example.com")
+      >>> attrs.asdict(user, filter=attrs.filters.include("id", "name"))
+      {'id': 42, 'name': 'Jane'}
+
+   The *filter* argument of `attrs.astuple` works the same way.
+
 .. autofunction:: exclude
 
-See :func:`attrs.asdict` for examples.
+See :ref:`more examples of filtering attributes <asdict>`.
 
 All objects from ``attrs.filters`` are also available from ``attr.filters`` (it's the same module in a different namespace).
 
