@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 
 
+import copy
 import pickle
 
 import pytest
@@ -414,6 +415,49 @@ class TestSetAttr:
         @attr.s(frozen=True)
         class C:
             x = attr.ib(on_setattr=nop)
+
+    def test_no_op_keeps_identity(self):
+        """
+        NO_OP has a readable repr and is still the same object after an
+        attribute that uses it is copied or pickled.
+        """
+
+        @attr.s
+        class C:
+            x = attr.ib(on_setattr=setters.NO_OP)
+
+        a = attr.fields(C).x
+
+        assert "NO_OP" == repr(setters.NO_OP)
+        assert setters.NO_OP is copy.copy(a).on_setattr
+        assert setters.NO_OP is copy.deepcopy(a).on_setattr
+        assert setters.NO_OP is pickle.loads(pickle.dumps(a)).on_setattr
+
+    def test_no_op_works_in_copied_attributes(self, slots):
+        """
+        If a field transformer deep-copies the attributes, NO_OP still disables
+        the class-wide hooks.
+        """
+
+        def copy_fields(cls, fields):
+            return copy.deepcopy(fields)
+
+        @attr.s(
+            slots=slots,
+            on_setattr=setters.frozen,
+            field_transformer=copy_fields,
+        )
+        class C:
+            x = attr.ib()
+            y = attr.ib(on_setattr=setters.NO_OP)
+
+        i = C(1, 2)
+        i.y = 3
+
+        assert 3 == i.y
+
+        with pytest.raises(FrozenAttributeError):
+            i.x = 4
 
     def test_setattr_reset_if_no_custom_setattr(self, slots):
         """

@@ -798,6 +798,8 @@ All setters in ``attrs.setters`` are also available from ``attr.setters`` (it's 
    Does not work in `attrs.setters.pipe` or within lists.
 
    .. versionadded:: 20.1.0
+   .. versionchanged:: 26.2.0
+      Has a readable repr and keeps its identity when copied or pickled.
 
    For example, only ``x`` is frozen here:
 

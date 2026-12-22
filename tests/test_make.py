@@ -27,6 +27,7 @@ import attrs
 
 from attr import _config
 from attr._make import (
+    _SENTINEL,
     Attribute,
     ClassProps,
     Factory,
@@ -74,6 +75,17 @@ def _with_and_without_validation(request):
         yield
     finally:
         attr.validators.set_disabled(False)
+
+
+def test_sentinel():
+    """
+    The sentinel shows its name and keeps its identity across copies and
+    pickle round trips.
+    """
+    assert "_SENTINEL" == repr(_SENTINEL)
+    assert _SENTINEL is copy.copy(_SENTINEL)
+    assert _SENTINEL is copy.deepcopy(_SENTINEL)
+    assert _SENTINEL is pickle.loads(pickle.dumps(_SENTINEL))
 
 
 class TestCountingAttr:

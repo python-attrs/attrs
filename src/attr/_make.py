@@ -27,6 +27,7 @@ from ._compat import (
     _get_annotations,
     _lazy_is_generator,
     get_generic_base,
+    sentinel,
 )
 from .exceptions import (
     DefaultAlreadySetError,
@@ -54,7 +55,7 @@ _HASH_CACHE_FIELD = "_attrs_cached_hash"
 _EMPTY_METADATA_SINGLETON = types.MappingProxyType({})
 
 # Unique object for unequivocal getattr() defaults.
-_SENTINEL = object()
+_SENTINEL = sentinel("_SENTINEL")
 
 _DEFAULT_ON_SETATTR = setters.pipe(setters.convert, setters.validate)
 

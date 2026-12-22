@@ -5,6 +5,7 @@ Commonly used hooks for on_setattr.
 """
 
 from . import _config
+from ._compat import sentinel
 from .exceptions import FrozenAttributeError
 
 
@@ -79,4 +80,4 @@ def convert(instance, attrib, new_value):
 # Sentinel for disabling class-wide *on_setattr* hooks for certain attributes.
 # Sphinx's autodata stopped working, so the docstring is inlined in the API
 # docs.
-NO_OP = object()
+NO_OP = sentinel("NO_OP")
