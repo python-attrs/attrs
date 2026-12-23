@@ -497,6 +497,67 @@ class TestClosureCellRewriting:
 
         assert D.statmethod() is D
 
+    def test_class_decorator_factory(self, slots):
+        """
+        A factory that a class decorator adds creates instances of the final
+        class, even though the decorator only sees the original one.
+        """
+
+        def add_factory(cls):
+            def create(x):
+                return cls(x)
+
+            cls.create = staticmethod(create)
+            return cls
+
+        @attrs.define(slots=slots)
+        @add_factory
+        class C:
+            x: int
+
+        assert C(42) == C.create(42)
+
+    def test_class_decorator_super(self, slots):
+        """
+        A method that a class decorator adds can call the base method using
+        super(cls, self).
+        """
+
+        def double_method(cls):
+            def method(self):
+                return 2 * super(cls, self).method()
+
+            cls.method = method
+            return cls
+
+        @attrs.define(slots=slots)
+        @double_method
+        class Child(C1Slots):
+            pass
+
+        assert 42 == Child(21, 0).method()
+
+    def test_class_decorator_and_own_super(self, slots):
+        """
+        The class body and a class decorator refer to the class through
+        different closure cells and both see the final class.
+        """
+
+        def add_factory(cls):
+            def create(x, y):
+                return cls(x, y)
+
+            cls.create = staticmethod(create)
+            return cls
+
+        @attrs.define(slots=slots)
+        @add_factory
+        class Child(C1Slots):
+            def method(self):
+                return super().method()
+
+        assert 42 == Child.create(42, 0).method()
+
 
 @pytest.mark.skipif(PYPY, reason="__slots__ only block weakref on CPython")
 def test_not_weakrefable():
