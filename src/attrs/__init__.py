@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 
 from attr import (
+    KW_ONLY,
     NOTHING,
     Attribute,
     AttrsInstance,
@@ -29,6 +30,7 @@ from . import exceptions, filters, setters
 
 
 __all__ = [
+    "KW_ONLY",
     "NOTHING",
     "Attribute",
     "AttrsInstance",

@@ -156,7 +156,28 @@ TypeError: A() missing 1 required keyword-only argument: 'a'
 A(a=1)
 ```
 
-`kw_only` may also be specified at decorator level, and will apply to all attributes:
+If you use type annotations, add `_: attrs.KW_ONLY` to make all fields after it keyword-only by default, as if you had a `*` in a function signature.
+
+So, for example, `host` is optional and `port` is a required keyword argument:
+
+```{doctest}
+>>> import attrs
+>>> @define
+... class Connection:
+...     host: str = "localhost"
+...     _: attrs.KW_ONLY
+...     port: int
+...     secure: bool = True
+>>> Connection(port=443)
+Connection(host='localhost', port=443, secure=True)
+>>> Connection("example.org", port=80, secure=False)
+Connection(host='example.org', port=80, secure=False)
+```
+
+The {data}`attrs.KW_ONLY` marker applies only to fields declared in the same class, therefore subclasses can add their own marker.
+Use `field(kw_only=False)` to allow a positional argument for an individual field after the marker.
+
+To make all fields in a class keyword-only by default, pass `kw_only=True` to the decorator.
 
 ```{doctest}
 >>> @define(kw_only=True)

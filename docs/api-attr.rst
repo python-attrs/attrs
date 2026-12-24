@@ -112,6 +112,13 @@ Core
    Same as `attrs.Factory`.
 
 
+.. data:: KW_ONLY
+
+   Same as `attrs.KW_ONLY`.
+
+   With `attr.s`, it only has an effect if you pass ``auto_attribs=True``.
+
+
 .. data:: NOTHING
 
    Same as `attrs.NOTHING`.

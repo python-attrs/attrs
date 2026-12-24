@@ -1,6 +1,9 @@
 import enum
 import sys
 
+# Type checkers recognize this marker in dataclass transforms.
+# We lie/piggy-back on it until type-checkers add support for our version.
+from dataclasses import KW_ONLY as KW_ONLY
 from typing import (
     Any,
     Callable,

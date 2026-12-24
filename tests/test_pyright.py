@@ -49,6 +49,10 @@ def test_pyright_baseline():
         ),
         (
             "information",
+            'Type of "WithKeywordOnly.__init__" is "(self: WithKeywordOnly, x: int = 0, *, y: str) -> None"',
+        ),
+        (
+            "information",
             (
                 'Type of "DefineConverter.__init__" is '
                 '"(self: DefineConverter, with_converter: str | Buffer | '
