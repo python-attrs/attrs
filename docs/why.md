@@ -138,7 +138,7 @@ Other than that, *attrs* also adds nifty features like validators, converters, a
 [^history]: The word is that `namedtuple`s were added to the Python standard library as a way to make tuples in return values more readable.
     And indeed that is something you see throughout the standard library.
 
-    Looking at what the makers of `namedtuple`s use it for themselves is a good guideline for deciding on your own use cases.
+    Looking at what the makers of `namedtuple`s use them for themselves is a good guideline for deciding on your own use cases.
 
 [^pollution]: *attrs* only adds a single attribute: `__attrs_attrs__` for introspection.
     All helpers are functions in the `attr` package.
@@ -196,7 +196,7 @@ Especially when trying to grok a new piece of software or returning to old code 
 ### Extensibility
 
 Imagine you have a function that takes or returns a tuple.
-Especially if you use tuple unpacking (eg. `x, y = get_point()`), adding additional data means that you have to change the invocation of that function *everywhere*.
+Especially if you use tuple unpacking (for example, `x, y = get_point()`), adding additional data means that you have to change the invocation of that function *everywhere*.
 
 Adding an attribute to a class concerns only those who actually care about that attribute.
 
@@ -262,10 +262,10 @@ ArtisanalClass(a=1, b=2)
 ```
 
 That's quite a mouthful and it doesn't even use any of *attrs*'s more advanced features like validators or default values.
-If you pass `order=True`, there's even four more methods: `__lt__`, `__le__`, `__gt__`, and `__ge__`.
-And who will guarantee you, that you don't accidentally flip the `<` in your tenth implementation of `__gt__`?
+If you pass `order=True`, there are even four more methods: `__lt__`, `__le__`, `__gt__`, and `__ge__`.
+And who will guarantee you that you don't accidentally flip the `<` in your tenth implementation of `__gt__`?
 *attrs* will also do the right thing around [hashing](hashing):
-It will write a `__hash__` for you if your class should be hashable and marks your class as unhashable if not.
+It will write a `__hash__` for you if your class should be hashable and mark your class as unhashable if not.
 
 Also: no tests whatsoever.
 

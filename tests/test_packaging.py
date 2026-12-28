@@ -53,8 +53,8 @@ class TestLegacyMetadataHack:
 
     def test_version_info(self, recwarn, mod):
         """
-        ___version_info__ is not deprecated, therefore doesn't raise a warning
-        and parses correctly.
+        __version_info__ is not deprecated; therefore, it doesn't raise a
+        warning and parses correctly.
         """
         assert isinstance(mod.__version_info__, attr.VersionInfo)
         assert [] == recwarn.list

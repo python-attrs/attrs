@@ -92,7 +92,7 @@ NOTHING = _Nothing.NOTHING
 """
 Sentinel to indicate the lack of a value when `None` is ambiguous.
 
-When using in 3rd party code, use `attrs.NothingType` for type annotations.
+If using it in third-party code, use `attrs.NothingType` for type annotations.
 """
 
 
@@ -391,8 +391,8 @@ def _collect_base_attrs_broken(cls, taken_attr_names):
 
     Adhere to the old incorrect behavior.
 
-    Notably it collects from the front and considers inherited attributes which
-    leads to the buggy behavior reported in #428.
+    Notably, it collects from the front and considers inherited attributes,
+    which leads to the buggy behavior reported in #428.
     """
     base_attrs = []
     base_attr_map = {}  # A dictionary of base attrs to their classes.
@@ -445,8 +445,8 @@ def _transform_attrs(
 
     If *these* is passed, use that and don't look for them on the class.
 
-    If *collect_by_mro* is True, collect them in the correct MRO order,
-    otherwise use the old -- incorrect -- order.  See #428.
+    If *collect_by_mro* is True, collect them in the correct MRO order;
+    otherwise, use the old -- incorrect -- order.  See #428.
 
     Return an `_Attributes`.
     """
@@ -1422,11 +1422,12 @@ def _determine_whether_to_implement(
     """
     Check whether we should implement a set of methods for *cls*.
 
-    *flag* is the argument passed into @attr.s like 'init', *auto_detect* the
-    same as passed into @attr.s and *dunders* is a tuple of attribute names
-    whose presence signal that the user has implemented it themselves.
+    *flag* is the argument passed into @attr.s like 'init'; *auto_detect* is
+    the same as the value passed into @attr.s, and *dunders* is a tuple of
+    attribute names whose presence signals that the user has implemented
+    the methods themselves.
 
-    Return *default* if no reason for either for or against is found.
+    Return *default* if no reason either for or against is found.
     """
     if flag is True or flag is False:
         return flag
@@ -1514,16 +1515,16 @@ def attrs(
 
         repr_ns (str):
             When using nested classes, there was no way in Python 2 to
-            automatically detect that.  This argument allows to set a custom
-            name for a more meaningful ``repr`` output.  This argument is
-            pointless in Python 3 and is therefore deprecated.
+            automatically detect that.  This argument allows you to set a
+            custom name for a more meaningful ``repr`` output.  This argument
+            is pointless in Python 3 and is therefore deprecated.
 
     .. versionadded:: 16.0.0 *slots*
     .. versionadded:: 16.1.0 *frozen*
     .. versionadded:: 16.3.0 *str*
     .. versionadded:: 16.3.0 Support for ``__attrs_post_init__``.
     .. versionchanged:: 17.1.0
-       *hash* supports `None` as value which is also the default now.
+       *hash* supports `None` as a value, which is also the default now.
     .. versionadded:: 17.3.0 *auto_attribs*
     .. versionchanged:: 18.1.0
        If *these* is passed, no attributes are deleted from the class body.
@@ -1532,7 +1533,7 @@ def attrs(
     .. deprecated:: 18.2.0
        ``__lt__``, ``__le__``, ``__gt__``, and ``__ge__`` now raise a
        `DeprecationWarning` if the classes compared are subclasses of
-       each other. ``__eq`` and ``__ne__`` never tried to compared subclasses
+       each other. ``__eq__`` and ``__ne__`` never tried to compare subclasses
        to each other.
     .. versionchanged:: 19.2.0
        ``__lt__``, ``__le__``, ``__gt__``, and ``__ge__`` now do not consider
@@ -2117,7 +2118,7 @@ def validate(inst):
     """
     Validate all attributes on *inst* that have a validator.
 
-    Leaves all exceptions through.
+    Lets all exceptions through.
 
     Args:
         inst: Instance of a class with *attrs* attributes.
@@ -2210,7 +2211,7 @@ def _make_init_script(
 
 def _setattr(attr_name: str, value_var: str, has_on_setattr: bool) -> str:
     """
-    Use the cached object.setattr to set *attr_name* to *value_var*.
+    Use the cached object.__setattr__ to set *attr_name* to *value_var*.
     """
     return f"_setattr('{attr_name}', {value_var})"
 
@@ -2219,8 +2220,8 @@ def _setattr_with_converter(
     attr_name: str, value_var: str, has_on_setattr: bool, converter: Converter
 ) -> str:
     """
-    Use the cached object.setattr to set *attr_name* to *value_var*, but run
-    its converter first.
+    Use the cached object.__setattr__ to set *attr_name* to *value_var*,
+    but run its converter first.
     """
     return f"_setattr('{attr_name}', {converter._fmt_converter_call(attr_name, value_var)})"
 
@@ -2564,7 +2565,7 @@ def _default_init_alias_for(name: str) -> str:
     """
     The default __init__ parameter name for a field.
 
-    This performs private-name adjustment via leading-unscore stripping,
+    This performs private-name adjustment via leading-underscore stripping,
     and is the default value of Attribute.alias if not provided.
     """
 
@@ -2837,7 +2838,7 @@ class _CountingAttr:
     Intermediate representation of attributes that uses a counter to preserve
     the order in which the attributes have been defined.
 
-    *Internal* data structure of the attrs library.  Running into is most
+    *Internal* data structure of the attrs library.  Running into it is most
     likely the result of a bug like a forgotten `@attr.s` decorator.
     """
 
@@ -2963,12 +2964,12 @@ class _CountingAttr:
 
     def default(self, meth):
         """
-        Decorator that allows to set the default for an attribute.
+        Decorator that allows you to set the default for an attribute.
 
         Returns *meth* unchanged.
 
         Raises:
-            DefaultAlreadySetError: If default has been set before.
+            DefaultAlreadySetError: If the default has been set before.
 
         .. versionadded:: 17.1.0
         """
@@ -3098,7 +3099,9 @@ class ClassProps:
         NO = "no"
         """Attributes are not keyword-only."""
         YES = "yes"
-        """Attributes in current class without kw_only=False are keyword-only."""
+        """
+        Attributes in the current class without kw_only=False are keyword-only.
+        """
         FORCE = "force"
         """All attributes are keyword-only."""
 
@@ -3194,8 +3197,8 @@ class Factory:
 
     Args:
         factory (typing.Callable):
-            A callable that takes either none or exactly one mandatory
-            positional argument depending on *takes_self*.
+            A callable that takes either zero or one mandatory positional
+            argument depending on *takes_self*.
 
         takes_self (bool):
             Pass the partially initialized instance that is being initialized
@@ -3309,8 +3312,8 @@ class Converter:
     def _fmt_converter_call(self, attr_name: str, value_var: str) -> str:
         """
         Return a string that calls the converter for an attribute name
-        *attr_name* and the value in variable named *value_var* according to
-        `self.takes_self` and `self.takes_field`.
+        *attr_name* and the value in the variable named *value_var* according
+        to `self.takes_self` and `self.takes_field`.
         """
         if not (self.takes_self or self.takes_field):
             return f"{self._get_global_name(attr_name)}({value_var})"
@@ -3512,7 +3515,7 @@ def pipe(*converters):
     When called on a value, it runs all wrapped converters, returning the
     *last* value.
 
-    Type annotations will be inferred from the wrapped converters', if they
+    Type annotations will be inferred from the wrapped converters, if they
     have any.
 
     Args:

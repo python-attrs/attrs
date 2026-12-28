@@ -320,7 +320,7 @@ def test_inheritance_from_slots_with_attribute_override():
 
 def test_inherited_slot_reuses_slot_descriptor():
     """
-    We reuse slot descriptor for an attr.ib defined in a slotted attr.s
+    We reuse the slot descriptor for an attr.ib defined in a slotted attr.s
     """
 
     class HasXSlot:
@@ -836,7 +836,7 @@ def test_slots_empty_cell():
     `method.__closure__`. Since `attrs` replaces the class with a clone,
     `_ClassBuilder._create_slots_class(self)` will rewrite these references so
     it keeps working. This method was not properly covering the edge case where
-    the closure cell was empty, we fixed it and this is the non-regression
+    the closure cell was empty; we fixed it and this is the non-regression
     test.
     """
 
@@ -966,7 +966,7 @@ def test_slots_super_property_get_shortcut():
 
 def test_slots_cached_property_allows_call():
     """
-    cached_property in slotted class allows call.
+    cached_property in a slotted class allows a call.
     """
 
     @attr.s(slots=True)
@@ -982,7 +982,7 @@ def test_slots_cached_property_allows_call():
 
 def test_slots_cached_property_class_does_not_have__dict__():
     """
-    slotted class with cached property has no __dict__ attribute.
+    A slotted class with a cached property has no __dict__ attribute.
     """
 
     @attr.s(slots=True)
@@ -1387,7 +1387,7 @@ class A:
 def test_slots_unpickle_after_attr_removed():
     """
     We don't assign attributes we don't have anymore if the class has
-    removed it.
+    removed them.
     """
     a = A(1, 2, 3)
     a_pickled = pickle.dumps(a)
@@ -1409,7 +1409,8 @@ def test_slots_unpickle_after_attr_removed():
 
 def test_slots_unpickle_after_attr_added(frozen):
     """
-    We don't assign attribute we haven't had before if the class has one added.
+    We don't assign an attribute we haven't had before if the class has
+    one added.
     """
     a = A(1, 2, 3)
     a_pickled = pickle.dumps(a)
@@ -1435,7 +1436,7 @@ def test_slots_unpickle_after_attr_added(frozen):
 
 def test_slots_unpickle_is_backward_compatible(frozen):
     """
-    Ensure object pickled before v22.2.0 can still be unpickled.
+    Ensure an object pickled before v22.2.0 can still be unpickled.
     """
     a = A(1, 2, 3)
 

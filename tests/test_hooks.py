@@ -11,7 +11,7 @@ import attr
 
 class TestTransformHook:
     """
-    Tests for `attrs(tranform_value_serializer=func)`
+    Tests for `attr.s(field_transformer=func)`.
     """
 
     def test_hook_applied(self):
@@ -105,7 +105,7 @@ class TestTransformHook:
 
     def test_hook_override_alias(self):
         """
-        It is possible to set field alias via hook
+        It is possible to set a field alias via the hook.
         """
 
         def use_dataclass_names(cls, attribs):
@@ -221,7 +221,7 @@ class TestTransformHook:
 
     def test_hook_generator(self):
         """
-        field_transfromers can be a generators.
+        A field_transformer can be a generator.
 
         Regression test for #1416.
         """
@@ -383,7 +383,7 @@ class TestTransformHook:
 class TestAsDictHook:
     def test_asdict(self):
         """
-        asdict() calls the hooks in attrs classes and in other datastructures
+        asdict() calls the hooks in attrs classes and in other data structures
         like lists or dicts.
         """
 

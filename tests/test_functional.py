@@ -559,7 +559,7 @@ class TestFunctional:
 
     def test_auto_exc(self, slots, frozen):
         """
-        Classes with auto_exc=True have a Exception-style __str__, compare and
+        Classes with auto_exc=True have an Exception-style __str__, compare and
         hash by id, and store the fields additionally in self.args.
         """
 

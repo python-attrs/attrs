@@ -52,7 +52,7 @@ class TestAsDict:
     @given(st.sampled_from(MAPPING_TYPES))
     def test_shallow(self, C, dict_factory):
         """
-        Shallow asdict returns correct dict.
+        Shallow asdict returns the correct dict.
         """
         assert {"x": 1, "y": 2} == asdict(
             C(x=1, y=2), False, dict_factory=dict_factory
@@ -61,7 +61,7 @@ class TestAsDict:
     @given(st.sampled_from(MAPPING_TYPES))
     def test_recurse(self, C, dict_class):
         """
-        Deep asdict returns correct dict.
+        Deep asdict returns the correct dict.
         """
         assert {"x": {"x": 1, "y": 2}, "y": {"x": 3, "y": 4}} == asdict(
             C(C(1, 2), C(3, 4)), dict_factory=dict_class
@@ -69,7 +69,7 @@ class TestAsDict:
 
     def test_non_atomic_types(self, C):
         """
-        Non-atomic types that don't have special treatment for are serialized
+        Non-atomic types that don't have special treatment are serialized
         and the types are retained.
         """
 
@@ -175,7 +175,7 @@ class TestAsDict:
     def test_lists_tuples_retain_type(self, container, C):
         """
         If recurse and retain_collection_types are True, also recurse
-        into lists and do not convert them into list.
+        into sequences and do not convert them into lists.
         """
         assert {
             "x": 1,
@@ -237,7 +237,7 @@ class TestAsDict:
 
     def test_retain_keys_are_tuples(self):
         """
-        retain_collect_types also retains keys.
+        retain_collection_types also retains keys.
         """
 
         @attr.s
@@ -252,8 +252,8 @@ class TestAsDict:
 
     def test_tuple_keys(self):
         """
-        If a key is collection type, retain_collection_types is False,
-         the key is serialized as a tuple.
+        If a key is a collection type and retain_collection_types is False,
+        the key is serialized as a tuple.
 
         See #646
         """
@@ -289,8 +289,8 @@ class TestAsDict:
 
     def test_type_error_with_retain_type(self):
         """
-        Serialization that fails with TypeError leaves the error through if
-        they're not tuples.
+        Serialization that fails with TypeError lets the error through if
+        the values are not tuples.
 
         See #1164
         """
@@ -321,7 +321,7 @@ class TestAsTuple:
     @given(st.sampled_from(SEQUENCE_TYPES))
     def test_shallow(self, C, tuple_factory):
         """
-        Shallow astuple returns correct dict.
+        Shallow astuple returns the correct sequence.
         """
         assert tuple_factory([1, 2]) == astuple(
             C(x=1, y=2), False, tuple_factory=tuple_factory
@@ -330,7 +330,7 @@ class TestAsTuple:
     @given(st.sampled_from(SEQUENCE_TYPES))
     def test_recurse(self, C, tuple_factory):
         """
-        Deep astuple returns correct tuple.
+        Deep astuple returns the correct sequence.
         """
         assert tuple_factory(
             [tuple_factory([1, 2]), tuple_factory([3, 4])]
@@ -468,7 +468,7 @@ class TestAsTuple:
     def test_lists_tuples_retain_type(self, container, C):
         """
         If recurse and retain_collection_types are True, also recurse
-        into lists and do not convert them into list.
+        into sequences and do not convert them into lists.
         """
         assert (1, container([(2, 3), (4, 5), "a"])) == astuple(
             C(1, container([C(2, 3), C(4, 5), "a"])),
@@ -479,7 +479,7 @@ class TestAsTuple:
     def test_dicts_retain_type(self, container, C):
         """
         If recurse and retain_collection_types are True, also recurse
-        into lists and do not convert them into list.
+        into mappings and do not convert them into dicts.
         """
         assert (1, container({"a": (4, 5)})) == astuple(
             C(1, container({"a": C(4, 5)})), retain_collection_types=True
@@ -488,7 +488,7 @@ class TestAsTuple:
     @given(simple_classes(), st.sampled_from(SEQUENCE_TYPES))
     def test_roundtrip(self, cls, tuple_class):
         """
-        Test dumping to tuple and back for Hypothesis-generated classes.
+        Test dumping to a tuple and back for Hypothesis-generated classes.
         """
         instance = cls()
         tuple_instance = astuple(instance, tuple_factory=tuple_class)
@@ -535,8 +535,8 @@ class TestAsTuple:
 
     def test_type_error_with_retain_type(self):
         """
-        Serialization that fails with TypeError leaves the error through if
-        they're not tuples.
+        Serialization that fails with TypeError lets the error through if
+        the values are not tuples.
 
         See #1164
         """
@@ -560,7 +560,7 @@ class TestAsTuple:
 
     def test_non_atomic_types(self, C):
         """
-        Non-atomic types that don't have special treatment for are serialized
+        Non-atomic types that don't have special treatment are serialized
         and the types are retained.
         """
 
@@ -798,7 +798,7 @@ class TestEvolve:
 
     def test_private(self):
         """
-        evolve() acts as `__init__` with regards to private attributes.
+        evolve() acts as `__init__` with regard to private attributes.
         """
 
         @attr.s

@@ -1,6 +1,6 @@
 # On The Core API Names
 
-You may be surprised seeing *attrs* classes being created using {func}`attrs.define` and with type annotated fields, instead of {func}`attr.s` and {func}`attr.ib()`.
+You may be surprised seeing *attrs* classes being created using {func}`attrs.define` and with type-annotated fields, instead of {func}`attr.s` and {func}`attr.ib()`.
 
 Or, you wonder why the web and talks are full of this weird `attr.s` and `attr.ib` -- including people having strong opinions about it and using `attr.attrs` and `attr.attrib` instead.
 
@@ -35,7 +35,7 @@ It had its first release in April 2015 -- back when most Python code was on Pyth
 
 At this time, if you didn't want to implement all the {term}`dunder methods`, the most common way to create a class with some attributes on it was to subclass a {obj}`collections.namedtuple`, or one of the many hacks that allowed you to access dictionary keys using attribute lookup.
 
-But *attrs* history goes even a bit further back, to the now-forgotten [*characteristic*](https://github.com/hynek/characteristic) that came out in May 2014 and already used a class decorator, but was overall too unergonomic.
+But *attrs*'s history goes even a bit further back, to the now-forgotten [*characteristic*](https://github.com/hynek/characteristic) that came out in May 2014 and already used a class decorator, but was overall too unergonomic.
 
 In the wake of all of that, [Glyph](https://github.com/glyph) and [Hynek](https://github.com/hynek) came together on IRC and brainstormed how to take the good ideas of *characteristic*, but make them easier to use and read.
 At this point the plan was not to make *attrs* what it is now -- a flexible class-building kit.
@@ -69,13 +69,13 @@ was a big step for those who wanted to write small, focused classes.
 
 A big change happened in May 2017 when Hynek sat down with [Guido van Rossum](https://en.wikipedia.org/wiki/Guido_van_Rossum) and [Eric V. Smith](https://github.com/ericvsmith) at PyCon US 2017.
 
-Type annotations for class attributes have [just landed](https://peps.python.org/pep-0526/) in Python 3.6 and Guido felt like it would be a good mechanic to introduce something similar to *attrs* to the Python standard library.
+Type annotations for class attributes had [just landed](https://peps.python.org/pep-0526/) in Python 3.6 and Guido felt like it would be a good mechanic to introduce something similar to *attrs* to the Python standard library.
 The result, of course, was {pep}`557`[^stdlib] which eventually became the `dataclasses` module in Python 3.7.
 
 [^stdlib]: The highly readable PEP also explains why *attrs* wasn't just added to the standard library.
     Don't believe the myths and rumors.
 
-*attrs* at this point was lucky to have several people on board who were also very excited about type annotations and helped implement it; including a [Mypy plugin](https://medium.com/@Pilot-EPD-Blog/mypy-and-attrs-e1b0225e9ac6).
+*attrs* at this point was lucky to have several people on board who were also very excited about type annotations and helped implement it, including a [Mypy plugin](https://medium.com/@Pilot-EPD-Blog/mypy-and-attrs-e1b0225e9ac6).
 And so it happened that *attrs* [shipped](https://www.attrs.org/en/17.3.0.post2/changelog.html) the new method of defining classes more than half a year before Python 3.7 -- and thus `dataclasses` -- were released.
 
 ---
@@ -102,12 +102,12 @@ Instead of fiddling with the old APIs -- whose names felt anachronistic anyway -
 So in July 2018, we [looked for better names](https://github.com/python-attrs/attrs/issues/408) and came up with {func}`attr.define`, {func}`attr.field`, and friends.
 Then in January 2019, we [started looking for inconvenient defaults](https://github.com/python-attrs/attrs/issues/487) that we now could fix without any repercussions.
 
-These APIs proved to be very popular, so we've finally changed the documentation to them in November of 2021.
+These APIs proved to be very popular, so we finally changed the documentation to them in November of 2021.
 
 All of this took way too long, of course.
 One reason is the COVID-19 pandemic, but also our fear to fumble this historic chance to fix our APIs.
 
-Finally, in December 2021, we've added the *attrs* package namespace.
+Finally, in December 2021, we added the *attrs* package namespace.
 
 We hope you like the result:
 

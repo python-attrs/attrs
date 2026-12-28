@@ -32,7 +32,7 @@ def pipe(*setters):
 
 def frozen(_, __, ___):
     """
-    Prevent an attribute to be modified.
+    Prevent an attribute from being modified.
 
     .. versionadded:: 20.1.0
     """

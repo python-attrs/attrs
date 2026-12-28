@@ -26,8 +26,8 @@ class WithOnSetAttrHook:
 class TestSetAttr:
     def test_change(self):
         """
-        The return value of a hook overwrites the value. But they are not run
-        on __init__.
+        The return value of a hook overwrites the value. But the hook is
+        not run on __init__.
         """
 
         def hook(*a, **kw):
@@ -96,7 +96,7 @@ class TestSetAttr:
 
     def test_frozen_attribute(self):
         """
-        Frozen attributes raise FrozenAttributeError, others are not affected.
+        Frozen attributes raise FrozenAttributeError; others are not affected.
         """
 
         @attr.s
@@ -151,7 +151,7 @@ class TestSetAttr:
 
     def test_pipe(self):
         """
-        Multiple hooks are possible, in that case the last return value is
+        Multiple hooks are possible; in that case, the last return value is
         used. They can be supplied using the pipe functions or by passing a
         list to on_setattr.
         """
@@ -383,7 +383,7 @@ class TestSetAttr:
 
     def test_frozen_on_setattr_class_is_caught(self):
         """
-        @attr.s(on_setattr=X, frozen=True) raises an ValueError.
+        @attr.s(on_setattr=X, frozen=True) raises a ValueError.
         """
         with pytest.raises(ValueError) as ei:
 
@@ -395,7 +395,7 @@ class TestSetAttr:
 
     def test_frozen_on_setattr_attribute_is_caught(self):
         """
-        attr.ib(on_setattr=X) on a frozen class raises an ValueError.
+        attr.ib(on_setattr=X) on a frozen class raises a ValueError.
         """
 
         with pytest.raises(ValueError) as ei:
@@ -547,11 +547,11 @@ class TestSetAttr:
     @pytest.mark.xfail(raises=attr.exceptions.FrozenAttributeError)
     def test_slotted_confused(self):
         """
-        If we have a in-between non-attrs class, setattr reset detection
+        If we have an in-between non-attrs class, setattr reset detection
         should still work, but currently doesn't.
 
-        It works with dict classes because we can look the finished class and
-        patch it.  With slotted classes we have to deduce it ourselves.
+        It works with dict classes because we can look at the finished class
+        and patch it.  With slotted classes we have to deduce it ourselves.
         """
 
         @attr.s(slots=True)
@@ -588,8 +588,8 @@ class TestSetAttr:
 
     def test_setattr_restore_respects_auto_detect(self, slots):
         """
-        If __setattr__ should be restored but the user supplied its own and
-        set auto_detect, leave is alone.
+        If __setattr__ should be restored but the user supplied their own and
+        set auto_detect, leave it alone.
         """
 
         @attr.s(auto_detect=True, slots=slots)
@@ -601,7 +601,7 @@ class TestSetAttr:
 
     def test_setattr_auto_detect_frozen(self, slots):
         """
-        frozen=True together with a detected custom __setattr__ are rejected.
+        frozen=True together with a detected custom __setattr__ is rejected.
         """
         with pytest.raises(
             ValueError, match="Can't freeze a class with a custom __setattr__"

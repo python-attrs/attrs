@@ -243,8 +243,8 @@ It behaves similarly to `sys.version_info` and is an instance of `attr.VersionIn
 
 .. autofunction:: assoc
 
-Before *attrs* got `attrs.validators.set_disabled` and  `attrs.validators.set_disabled`, it had the following APIs to globally enable and disable validators.
-They won't be removed, but are discouraged to use:
+Before *attrs* got `attrs.validators.set_disabled` and `attrs.validators.get_disabled`, it had the following APIs to globally enable and disable validators.
+They won't be removed, but their use is discouraged:
 
 .. autofunction:: set_run_validators
 .. autofunction:: get_run_validators

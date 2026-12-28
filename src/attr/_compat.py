@@ -58,7 +58,7 @@ else:
 class _AnnotationExtractor:
     """
     Extract type annotations from a callable, returning None whenever there
-    is none.
+    are none.
     """
 
     __slots__ = ["sig"]

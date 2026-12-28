@@ -18,7 +18,7 @@ ROUNDS = 1_000
 
 def test_create_simple_class():
     """
-    Benchmark creating  a simple class without any extras.
+    Benchmark creating a simple class without any extras.
     """
     for _ in range(ROUNDS):
 

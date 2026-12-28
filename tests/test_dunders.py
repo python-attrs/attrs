@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 
 """
-Tests for dunder methods from `attrib._make`.
+Tests for dunder methods from `attr._make`.
 """
 
 import copy
@@ -94,7 +94,7 @@ def _add_init(cls, frozen):
     """
     Add a __init__ method to *cls*.  If *frozen* is True, make it immutable.
 
-    This function used to be part of _make.  It wasn't used anymore however
+    This function used to be part of _make.  It wasn't used anymore; however,
     the tests for it are still useful to test the behavior of _make_init.
     """
     has_pre_init = bool(getattr(cls, "__attrs_pre_init__", False))
@@ -167,7 +167,7 @@ class TestEqOrder:
     @pytest.mark.parametrize("cls", [EqC, EqCSlots])
     def test_unequal_same_class(self, cls):
         """
-        Unequal objects of correct type are detected as unequal.
+        Unequal objects of the correct type are detected as unequal.
         """
         assert cls(1, 2) != cls(2, 1)
         assert not (cls(1, 2) == cls(2, 1))
@@ -175,7 +175,7 @@ class TestEqOrder:
     @pytest.mark.parametrize("cls", [EqCallableC, EqCallableCSlots])
     def test_unequal_same_class_callable(self, cls):
         """
-        Unequal objects of correct type are detected as unequal.
+        Unequal objects of the correct type are detected as unequal.
         """
         assert cls("Test", 1) != cls("foo", 2)
         assert not (cls("Test", 1) == cls("foo", 2))
@@ -185,8 +185,8 @@ class TestEqOrder:
     )
     def test_unequal_different_class(self, cls):
         """
-        Unequal objects of different type are detected even if their attributes
-        match.
+        Unequal objects of different types are detected even if their
+        attributes match.
         """
 
         class NotEqC:
@@ -435,7 +435,7 @@ class TestAddRepr:
         """
         If str is True, it returns the same as repr.
 
-        This only makes sense when subclassing a class with an poor __str__
+        This only makes sense when subclassing a class with a poor __str__
         (like Exceptions).
         """
 
@@ -510,7 +510,7 @@ class TestAddHash:
 
     def test_enforce_no_cache_hash_without_hash(self):
         """
-        Ensure exception is thrown if caching the hash code is requested
+        Ensure an exception is thrown if caching the hash code is requested
         but attrs is not requested to generate `__hash__`.
         """
         exc_args = (
@@ -538,7 +538,7 @@ class TestAddHash:
 
     def test_enforce_no_cached_hash_without_init(self):
         """
-        Ensure exception is thrown if caching the hash code is requested
+        Ensure an exception is thrown if caching the hash code is requested
         but attrs is not requested to generate `__init__`.
         """
         exc_args = (
@@ -637,7 +637,7 @@ class TestAddHash:
 
     def test_cache_hashing(self):
         """
-        Ensure that hash computation if cached if and only if requested
+        Ensure that hash computation is cached if and only if requested.
         """
 
         class HashCounter:

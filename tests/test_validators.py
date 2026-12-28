@@ -101,7 +101,7 @@ class TestDisableValidators:
 
     def test_disabled_ctx_nested(self):
         """
-        Nested contextmanagers restore correct state.
+        Nested context managers restore the correct state.
         """
         assert _config._run_validators is True
 
@@ -1064,7 +1064,7 @@ class TestMinLen:
     )
     def test_check_valid(self, value):
         """
-        Silent if len(value) => min_len.
+        Silent if len(value) >= min_len.
         Values can be strings and other iterables.
         """
 
@@ -1378,7 +1378,7 @@ class TestOr:
 
     def test_success(self):
         """
-        Succeeds if at least one of wrapped validators succeed.
+        Succeeds if at least one of the wrapped validators succeeds.
         """
         v = or_(instance_of(str), always_pass)
 

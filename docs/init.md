@@ -17,7 +17,7 @@ class Point:
 pt = Point(row)
 ```
 
-Instead, write a {obj}`classmethod` that will extract it for you:
+Instead, write a {obj}`classmethod` that will extract them for you:
 
 ```python
 @define
@@ -41,7 +41,7 @@ This flexibility is useful because additional data sources tend to appear over t
 
 ---
 
-For similar reasons, we strongly discourage from patterns like:
+For similar reasons, we strongly discourage patterns like:
 
 ```python
 pt = Point(**row.attributes)
@@ -134,7 +134,8 @@ This is when default values come into play:
 C(a=42, b=[], c=[], d={})
 ```
 
-It's important that the decorated method -- or any other method or property! -- doesn't have the same name as the attribute, otherwise it would overwrite the attribute definition.
+It's important that the decorated method - or any other method or property! - doesn't have the same name as the attribute.
+Otherwise, it would overwrite the attribute definition.
 
 Similar to the [common gotcha with mutable default arguments](https://docs.python-guide.org/writing/gotchas/#mutable-default-arguments), `default=[]` will *not* do what you may think it might do:
 
@@ -152,8 +153,8 @@ Similar to the [common gotcha with mutable default arguments](https://docs.pytho
 This is why *attrs* comes with factory options.
 
 :::{warning}
-Please note that the decorator based defaults have one gotcha:
-they are executed when the attribute is set, that means depending on the order of attributes, the `self` object may not be fully initialized when they're called.
+Please note that the decorator-based defaults have one gotcha:
+they are executed when the attribute is set; that means depending on the order of attributes, the `self` object may not be fully initialized when they're called.
 
 Therefore you should use `self` as little as possible.
 
@@ -178,7 +179,7 @@ The method has to accept three arguments:
 2. the *attribute* that it's validating, and finally
 3. the *value* that is passed for it.
 
-These values are passed as *positional arguments*, therefore their names don't matter.
+These values are passed as *positional arguments*, and therefore, their names don't matter.
 
 If the value does not pass the validator's standards, it just raises an appropriate exception.
 
@@ -243,7 +244,7 @@ Traceback (most recent call last):
 ValueError: 'x' has to be smaller than 'y'!
 ```
 
-*attrs* ships with a bunch of validators, make sure to [check them out]( api-validators) before writing your own:
+*attrs* ships with a bunch of validators, so make sure to [check them out](api-validators) before writing your own:
 
 ```{doctest}
 >>> @define
@@ -258,7 +259,7 @@ TypeError: ("'x' must be <type 'int'> (got '42' that is a <type 'str'>).", Attri
 ```
 
 Of course you can mix and match the two approaches at your convenience.
-If you use both ways to define validators for an attribute, they are both ran:
+If you use both ways to define validators for an attribute, they are both run:
 
 ```{doctest}
 >>> @define
@@ -309,7 +310,7 @@ TypeError: ("'x' must be <class 'int'> (got '128' that is a <class 'str'>).", At
 
 ## Converters
 
-Sometimes, it is necessary to normalize the values coming in, therefore *attrs* comes with converters.
+Sometimes, it is necessary to normalize the values coming in, and therefore *attrs* comes with converters.
 
 Attributes can have a `converter` function specified, which will be called with the attribute's passed-in value to get a new value to use.
 This can be useful for doing type-conversions on values that you don't want to force your callers to do.
@@ -366,7 +367,7 @@ A converter will override an explicit type annotation or `type` argument.
 {'return': None, 'x': <class 'str'>}
 ```
 
-If you need more control over the conversion process, you can wrap the converter with a {class}`attrs.Converter` and ask for the instance and/or the field that are being initialized:
+If you need more control over the conversion process, you can wrap the converter with an {class}`attrs.Converter` and ask for the instance and/or the field that are being initialized:
 
 ```{doctest}
 >>> def complicated(value, self_, field):
@@ -402,7 +403,7 @@ C(x=410)
 
 ## Hooking Yourself Into Initialization
 
-Generally speaking, the moment you realize the need of finer control – than what *attrs* offers – over how a class is instantiated, it's usually best to use a {obj}`classmethod` factory or to apply the [builder pattern](https://en.wikipedia.org/wiki/Builder_pattern).
+Generally speaking, the moment you realize the need for finer control – than what *attrs* offers – over how a class is instantiated, it's usually best to use a {obj}`classmethod` factory or to apply the [builder pattern](https://en.wikipedia.org/wiki/Builder_pattern).
 
 However, sometimes you need to do that one quick thing before or after your class is initialized.
 For that purpose, *attrs* offers the following options:
@@ -414,7 +415,7 @@ For that purpose, *attrs* offers the following options:
 - `__attrs_post_init__` is automatically detected and run *after* *attrs* is done initializing your instance.
   This is useful if you want to derive some attribute from others or perform some kind of validation over the whole instance.
 
-- `__attrs_init__` is written and attached to your class *instead* of `__init__`, if *attrs* is told to not write one (when `init=False` or a by a combination of `auto_detect=True` and a custom `__init__`).
+- `__attrs_init__` is written and attached to your class *instead* of `__init__`, if *attrs* is told to not write one (when `init=False` or by a combination of `auto_detect=True` and a custom `__init__`).
   This is useful if you want full control over the initialization process, but don't want to set the attributes by hand.
 
 
@@ -508,7 +509,7 @@ Note that you *must not* access the hash code of the object in `__attrs_post_ini
 
 If present, the hooks are executed in the following order:
 
-1. `__attrs_pre_init__` (if present on *current* class)
+1. `__attrs_pre_init__` (if present on the *current* class)
 
 2. For each attribute, in the order it was declared:
 
@@ -517,9 +518,9 @@ If present, the hooks are executed in the following order:
 
 3. *all* validators
 
-4. `__attrs_post_init__` (if present on *current* class)
+4. `__attrs_post_init__` (if present on the *current* class)
 
-Notably this means, that you can access all attributes from within your validators, but your converters have to deal with invalid values and have to return a valid value.
+Notably, this means that you can access all attributes from within your validators, but your converters have to deal with invalid values and have to return a valid value.
 
 
 ## Derived Attributes

@@ -100,7 +100,7 @@ class TestExclude:
     )
     def test_allow(self, excl, value):
         """
-        Return True if class or attribute is not excluded.
+        Return True if a class or attribute is not excluded.
         """
         e = exclude(*excl)
         assert e(fields(C).a, value) is True

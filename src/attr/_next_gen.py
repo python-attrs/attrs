@@ -71,7 +71,7 @@ def define(
             *current* class (meaning, it is *not* inherited from some base
             class).
 
-            So, for example by implementing ``__eq__`` on a class yourself,
+            So, for example, if you implement ``__eq__`` on a class yourself,
             *attrs* will deduce ``eq=False`` and will create *neither*
             ``__eq__`` *nor* ``__ne__`` (but Python classes come with a
             sensible ``__ne__`` by default, so it *should* be enough to only
@@ -86,7 +86,7 @@ def define(
             like a well-behaved Python exception class:
 
             - the values for *eq*, *order*, and *hash* are ignored and the
-              instances compare and hash by the instance's ids [#]_ ,
+              instances compare and hash by their ids [#]_,
             - all attributes that are either passed into ``__init__`` or have a
               default value are additionally available as a tuple in the
               ``args`` attribute,
@@ -95,8 +95,8 @@ def define(
 
             .. [#]
                Note that *attrs* will *not* remove existing implementations of
-               ``__hash__`` or the equality methods. It just won't add own
-               ones.
+               ``__hash__`` or the equality methods. It just won't add its
+               own.
 
         on_setattr (~typing.Callable | list[~typing.Callable] | None | ~typing.Literal[attrs.setters.NO_OP]):
             A callable that is run whenever the user attempts to set an
@@ -127,8 +127,8 @@ def define(
                 `init` shows advanced ways to customize the generated
                 ``__init__`` method, including executing code before and after.
 
-        repr(bool):
-            Create a ``__repr__`` method with a human readable representation
+        repr (bool):
+            Create a ``__repr__`` method with a human-readable representation
             of *attrs* attributes.
 
         str (bool):
@@ -141,7 +141,7 @@ def define(
 
             .. seealso::
                 `comparison` describes how to customize the comparison behavior
-                going as far comparing NumPy arrays.
+                going as far as comparing NumPy arrays.
 
         order (bool | None):
             If True, add ``__lt__``, ``__le__``, ``__gt__``, and ``__ge__``
@@ -152,19 +152,19 @@ def define(
             attributes if and only if the types of both classes are
             *identical*.
 
-            If `None` mirror value of *eq*.
+            If `None`, mirror the value of *eq*.
 
             .. seealso:: `comparison`
 
         unsafe_hash (bool | None):
             If None (default), the ``__hash__`` method is generated according
-            how *eq* and *frozen* are set.
+            to how *eq* and *frozen* are set.
 
             1. If *both* are True, *attrs* will generate a ``__hash__`` for
                you.
             2. If *eq* is True and *frozen* is False, ``__hash__`` will be set
                to None, marking it unhashable (which it is).
-            3. If *eq* is False, ``__hash__`` will be left untouched meaning
+            3. If *eq* is False, ``__hash__`` will be left untouched, meaning
                the ``__hash__`` method of the base class will be used. If the
                base class is `object`, this means it will fall back to id-based
                hashing.
@@ -207,7 +207,7 @@ def define(
 
                 2. True immutability is impossible in Python.
 
-                3. This *does* have a minor a runtime performance `impact
+                3. This *does* have a minor runtime performance `impact
                    <how-frozen>` when initializing new instances.  In other
                    words: ``__init__`` is slightly slower with ``frozen=True``.
 
@@ -446,7 +446,7 @@ def field(
 
         validator (~typing.Callable | list[~typing.Callable]):
             Callable that is called by *attrs*-generated ``__init__`` methods
-            after the instance has been initialized.  They receive the
+            after the instance has been initialized.  It receives the
             initialized instance, the :class:`~attrs.Attribute`, and the passed
             value.
 
@@ -494,8 +494,8 @@ def field(
         hash (bool | None):
             Include this attribute in the generated ``__hash__`` method.  If
             None (default), mirror *eq*'s value.  This is the correct behavior
-            according the Python spec.  Setting this value to anything else
-            than None is *discouraged*.
+            according to the Python spec.  Setting this value to anything
+            other than None is *discouraged*.
 
             .. seealso:: `hashing`
 
@@ -503,14 +503,14 @@ def field(
             Include this attribute in the generated ``__init__`` method.
 
             It is possible to set this to False and set a default value. In
-            that case this attributed is unconditionally initialized with the
+            that case, this attribute is unconditionally initialized with the
             specified default value or factory.
 
             .. seealso:: `init`
 
         converter (typing.Callable | Converter):
             A callable that is called by *attrs*-generated ``__init__`` methods
-            to convert attribute's value to the desired format.
+            to convert the attribute's value to the desired format.
 
             If a vanilla callable is passed, it is given the passed-in value as
             the only positional argument. It is possible to receive additional
@@ -565,7 +565,7 @@ def field(
        *eq* and *order* also accept a custom callable.
     .. versionadded:: 22.2.0 *alias*
     .. versionadded:: 23.1.0
-       The *type* parameter has been re-added; mostly for `attrs.make_class`.
+       The *type* parameter has been re-added, mostly for `attrs.make_class`.
        Please note that type checkers ignore this metadata.
     .. versionchanged:: 25.4.0
        *kw_only* can now be None, and its default is also changed from False to

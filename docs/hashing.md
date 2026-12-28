@@ -9,7 +9,7 @@ Leave it at `None` which means that *attrs* will do the right thing for you, dep
 - If you want to make objects hashable by value: use `@define(frozen=True)`.
 - If you want hashing and equality by object identity: use `@define(eq=False)`
 
-Setting `unsafe_hash` yourself can have unexpected consequences so we recommend to tinker with it only if you know exactly what you're doing.
+Setting `unsafe_hash` yourself can have unexpected consequences so we recommend tinkering with it only if you know exactly what you're doing.
 :::
 
 Under certain circumstances, it's necessary for objects to be *hashable*.
@@ -18,12 +18,12 @@ For example if you want to put them into a {class}`set` or if you want to use th
 The *hash* of an object is an integer that represents the contents of an object.
 It can be obtained by calling {func}`hash` on an object and is implemented by writing a `__hash__` method for your class.
 
-*attrs* will happily write a `__hash__` method for you [^fn1], however it will *not* do so by default.
+*attrs* will happily write a `__hash__` method for you [^fn1]; however, it will *not* do so by default.
 Because according to the [definition](https://docs.python.org/3/glossary.html#term-hashable) from the official Python docs, the returned hash has to fulfill certain constraints:
 
 [^fn1]: The hash is computed by hashing a tuple that consists of a unique id for the class plus all attribute values.
 
-1. Two objects that are equal, **must** have the same hash.
+1. Two objects that are equal **must** have the same hash.
    This means that if `x == y`, it *must* follow that `hash(x) == hash(y)`.
 
    By default, Python classes are compared *and* hashed by their `id`.
@@ -47,18 +47,18 @@ Because according to the [definition](https://docs.python.org/3/glossary.html#te
    The easiest way to reset `__hash__` on a class is adding `__hash__ = object.__hash__` in the class body.
    :::
 
-2. If two objects are not equal, their hash **should** be different.
+2. If two objects are not equal, their hashes **should** be different.
 
    While this isn't a requirement from a standpoint of correctness, sets and dicts become less effective if there are a lot of identical hashes.
    The worst case is when all objects have the same hash which turns a set into a list.
 
 3. The hash of an object **must not** change.
 
-   If you create a class with `@define(frozen=True)` this is fulfilled by definition, therefore *attrs* will write a `__hash__` function for you automatically.
+   If you create a class with `@define(frozen=True)`, this is fulfilled by definition, and therefore, *attrs* will write a `__hash__` function for you automatically.
    You can also force it to write one with `unsafe_hash=True` but then it's *your* responsibility to make sure that the object is not mutated.
 
    This point is the reason why mutable structures like lists, dictionaries, or sets aren't hashable while immutable ones like tuples or `frozenset`s are:
-   point 1 and 2 require that the hash changes with the contents but point 3 forbids it.
+   points 1 and 2 require that the hash changes with the contents but point 3 forbids it.
 
 For a more thorough explanation of this topic, please refer to this blog post: [*Python Hashes and Equality*](https://hynek.me/articles/hashes-and-equality/).
 

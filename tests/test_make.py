@@ -205,7 +205,7 @@ class TestCountingAttr:
 
     def test_default_decorator_sets(self):
         """
-        Decorator wraps the method in a Factory with pass_self=True and sets
+        Decorator wraps the method in a Factory with takes_self=True and sets
         the default.
         """
         a = attr.ib()
@@ -384,8 +384,8 @@ class TestTransformAttrs:
 
     def test_these_ordered(self):
         """
-        If these is passed ordered attrs, their order respect instead of the
-        counter.
+        If these is passed ordered attrs, their order is respected instead of
+        the counter.
         """
         b = attr.ib(default=2)
         a = attr.ib(default=1)
@@ -435,7 +435,7 @@ class TestTransformAttrs:
 
     def test_overwrite_proper_mro(self):
         """
-        The proper MRO path works single overwrites too.
+        The proper MRO path works for single overwrites too.
         """
 
         @attr.s(collect_by_mro=True)
@@ -520,7 +520,7 @@ class TestTransformAttrs:
 
     def test_inherited(self):
         """
-        Inherited Attributes have `.inherited` True, otherwise False.
+        Inherited attributes have `.inherited` True, otherwise False.
         """
 
         @attr.s
@@ -849,7 +849,7 @@ class TestAttributes:
     @pytest.mark.usefixtures("with_and_without_validation")
     def test_pre_init_kw_only_work_with_defaults(self):
         """
-        Default values together with kw_only don't break __attrs__pre_init__.
+        Default values together with kw_only don't break __attrs_pre_init__.
         """
         val = None
 
@@ -948,7 +948,7 @@ class TestAttributes:
 
     def test_types(self):
         """
-        Sets the `Attribute.type` attr from type argument.
+        Sets the `Attribute.type` attr from the type argument.
         """
 
         @attr.s
@@ -1175,7 +1175,7 @@ class TestKeywordOnlyAttributes:
 
     def test_keyword_only_attributes_unexpected(self):
         """
-        Raises `TypeError` when unexpected keyword argument passed.
+        Raises `TypeError` when an unexpected keyword argument is passed.
         """
 
         @attr.s
@@ -1220,7 +1220,7 @@ class TestKeywordOnlyAttributes:
 
     def test_keyword_only_attributes_allow_subclassing(self):
         """
-        Subclass can define keyword-only attributed without defaults,
+        A subclass can define keyword-only attributes without defaults
         when the base class has attributes with defaults.
         """
 
@@ -1384,7 +1384,7 @@ class TestKeywordOnlyAttributes:
 
     def test_kw_only_inheritance(self):
         """
-        Comprehensive test about how `kw_only` works when there's multiple
+        Comprehensive test about how `kw_only` works when there are multiple
         levels of inheritance with different `kw_only` settings.
         """
 
@@ -1617,7 +1617,8 @@ class TestMakeClass:
 
     def test_bases(self):
         """
-        Parameter bases default to (object,) and subclasses correctly
+        The bases parameter defaults to (object,) and make_class subclasses
+        the specified bases correctly.
         """
 
         class D:
@@ -1634,7 +1635,7 @@ class TestMakeClass:
 
     def test_additional_class_body(self):
         """
-        Additional class_body is added to newly created class.
+        Additional class_body is added to the newly created class.
         """
 
         def echo_func(cls, *args):
@@ -1771,7 +1772,7 @@ class TestFields:
     @given(simple_classes())
     def test_fields(self, C):
         """
-        Returns a list of `Attribute`a.
+        Returns a tuple of `Attribute`s.
         """
         assert all(isinstance(a, Attribute) for a in fields(C))
 
@@ -1860,7 +1861,7 @@ class TestConverter:
     def test_converter_wrapped_takes_self(self):
         """
         When wrapped and passed `takes_self`, the converter receives the
-        instance that's being initializes -- and the return value is used as
+        instance that's being initialized -- and the return value is used as
         the field's value.
         """
 
@@ -2380,7 +2381,7 @@ class TestClassBuilder:
 
     def test_weakref_setstate(self):
         """
-        __weakref__ is not set on in setstate because it's not writable in
+        __weakref__ is not set in setstate because it's not writable in
         slotted classes.
         """
 
@@ -2413,7 +2414,7 @@ class TestClassBuilder:
 
     def test_no_references_to_original_when_using_cached_property(self):
         """
-        When subclassing a slotted class and using cached property, there are
+        When subclassing a slotted class and using a cached property, there are
         no stray references to the original class.
         """
 
@@ -2856,7 +2857,7 @@ class TestDetermineAttribEqOrder:
 
     def test_eq_callable_order_boolean(self):
         """
-        eq=callable or order=callable need to transformed into eq/eq_key
+        eq=callable or order=callable needs to be transformed into eq/eq_key
         or order/order_key.
         """
         assert (True, str.lower, False, None) == _determine_attrib_eq_order(
@@ -2865,7 +2866,7 @@ class TestDetermineAttribEqOrder:
 
     def test_eq_callable_order_callable(self):
         """
-        eq=callable or order=callable need to transformed into eq/eq_key
+        eq=callable or order=callable needs to be transformed into eq/eq_key
         or order/order_key.
         """
         assert (True, str.lower, True, abs) == _determine_attrib_eq_order(
@@ -2874,7 +2875,7 @@ class TestDetermineAttribEqOrder:
 
     def test_eq_boolean_order_callable(self):
         """
-        eq=callable or order=callable need to transformed into eq/eq_key
+        eq=callable or order=callable needs to be transformed into eq/eq_key
         or order/order_key.
         """
         assert (True, None, True, str.lower) == _determine_attrib_eq_order(
@@ -3053,7 +3054,8 @@ class TestAutoDetect:
 
     def test_detect_auto_eq(self, slots, frozen):
         """
-        If auto_detect=True and an __eq__ or an __ne__, exist, don't write one.
+        If auto_detect=True and either __eq__ or __ne__ exists,
+        don't write one.
         """
 
         @attr.s(auto_detect=True, slots=slots, frozen=frozen)
@@ -3078,8 +3080,8 @@ class TestAutoDetect:
 
     def test_detect_auto_order(self, slots, frozen):
         """
-        If auto_detect=True and an __ge__, __gt__, __le__, or and __lt__ exist,
-        don't write one.
+        If auto_detect=True and any of __ge__, __gt__, __le__, or __lt__
+        exists, don't write one.
 
         It's surprisingly difficult to test this programmatically, so we do it
         by hand.

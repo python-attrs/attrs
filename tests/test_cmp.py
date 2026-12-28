@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 
 """
-Tests for methods from `attrib._cmp`.
+Tests for methods from `attr._cmp`.
 """
 
 import pytest
@@ -81,7 +81,7 @@ class TestEqOrder:
     )
     def test_unequal_same_type(self, cls, requires_same_type):
         """
-        Unequal objects of correct type are detected as unequal.
+        Unequal objects of the correct type are detected as unequal.
         """
         assert cls(1) != cls(2)
         assert not (cls(1) == cls(2))
@@ -104,7 +104,7 @@ class TestEqOrder:
     )
     def test_lt_unorderable(self, cls, requires_same_type):
         """
-        TypeError is raised if class does not implement __lt__.
+        TypeError is raised if the class does not implement __lt__.
         """
         with pytest.raises(TypeError):
             cls(1) < cls(2)
@@ -153,7 +153,7 @@ class TestEqOrder:
     )
     def test_le_unorderable(self, cls, requires_same_type):
         """
-        TypeError is raised if class does not implement __le__.
+        TypeError is raised if the class does not implement __le__.
         """
         with pytest.raises(TypeError):
             cls(1) <= cls(2)
@@ -205,7 +205,7 @@ class TestEqOrder:
     )
     def test_gt_unorderable(self, cls, requires_same_type):
         """
-        TypeError is raised if class does not implement __gt__.
+        TypeError is raised if the class does not implement __gt__.
         """
         with pytest.raises(TypeError):
             cls(2) > cls(1)
@@ -254,7 +254,7 @@ class TestEqOrder:
     )
     def test_ge_unorderable(self, cls, requires_same_type):
         """
-        TypeError is raised if class does not implement __ge__.
+        TypeError is raised if the class does not implement __ge__.
         """
         with pytest.raises(TypeError):
             cls(2) >= cls(1)

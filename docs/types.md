@@ -3,7 +3,7 @@
 The addition of static types is one of the most exciting features in the Python ecosystem and helps you write *correct* and *verified self-documenting* code.
 *attrs* comes with first-class support for type annotations for both {pep}`526` and legacy syntax.
 
-However, they will remain *optional* forever, therefore the example from the [README](https://github.com/python-attrs/attrs/blob/main/README.md) could also be written as:
+However, they will remain *optional* forever, so the example from the [README](https://github.com/python-attrs/attrs/blob/main/README.md) could also be written as:
 
 ```{doctest}
 >>> from attrs import define, field
@@ -21,7 +21,7 @@ SomeClass(a_number=1, list_of_numbers=[1, 2, 3])
 You can choose freely between the approaches, but remember that if you choose to use type annotations, you **must** annotate **all** attributes!
 
 :::{caution}
-If you define a class with a {func}`attrs.field` that **lacks** a type annotation, *attrs* will **ignore** other fields that have a type annotation, but are not defined using {func}`attrs.field`:
+If you define a class with an {func}`attrs.field` that **lacks** a type annotation, *attrs* will **ignore** other fields that have a type annotation, but are not defined using {func}`attrs.field`:
 
 ```{doctest}
 >>> @define

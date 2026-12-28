@@ -174,7 +174,7 @@ Connection(host='localhost', port=443, secure=True)
 Connection(host='example.org', port=80, secure=False)
 ```
 
-The {data}`attrs.KW_ONLY` marker applies only to fields declared in the same class, therefore subclasses can add their own marker.
+The {data}`attrs.KW_ONLY` marker applies only to fields declared in the same class, so subclasses can add their own marker.
 Use `field(kw_only=False)` to allow a positional argument for an individual field after the marker.
 
 To make all fields in a class keyword-only by default, pass `kw_only=True` to the decorator.
@@ -227,7 +227,7 @@ ValueError: No mandatory attributes allowed after an attribute with a default va
 
 (asdict)=
 
-## Converting to Collections Types
+## Converting to Collection Types
 
 When you have a class with data, it often is very convenient to transform that class into a {class}`dict` (for example if you want to serialize it to JSON):
 
@@ -256,7 +256,7 @@ For that, {func}`attrs.asdict` offers a callback that decides whether an attribu
 {'users': [{'email': 'jane@doe.invalid'}, {'email': 'joe@doe.invalid'}]}
 ```
 
-For the common case where you want to [`include`](attrs.filters.include) or [`exclude`](attrs.filters.exclude) certain types, string name or attributes, *attrs* ships with a few helpers:
+For the common case where you want to [`include`](attrs.filters.include) or [`exclude`](attrs.filters.exclude) certain types, string names or attributes, *attrs* ships with a few helpers:
 
 ```{doctest}
 >>> from attrs import asdict, filters, fields
@@ -474,7 +474,7 @@ ValueError: value out of bounds
 Please note that the decorator approach only works if -- and only if! -- the attribute in question has a {func}`~attrs.field` assigned.
 Therefore if you use `@validator`, it is *not* enough to annotate said attribute with a type.
 
-*attrs* ships with a bunch of validators, make sure to [check them out](api-validators) before writing your own:
+*attrs* ships with a bunch of validators - make sure to [check them out](api-validators) before writing your own:
 
 ```{doctest}
 >>> @define
@@ -569,7 +569,7 @@ If you're the author of a third-party library with *attrs* integration, please s
 
 ## Types
 
-*attrs* also allows you to associate a type with an attribute using either the *type* argument to using {pep}`526`-annotations or {func}`attrs.field`/{func}`attr.ib`:
+*attrs* also allows you to associate a type with an attribute using either {pep}`526` annotations or the *type* argument to {func}`attrs.field`/{func}`attr.ib`:
 
 ```{doctest}
 >>> @define
@@ -655,8 +655,8 @@ However it's useful for writing your own validators or serialization frameworks.
 
 ## Slots
 
-{term}`Slotted classes <slotted classes>` have several advantages on CPython.
-Defining `__slots__` by hand is tedious, in *attrs* it's just a matter of using {func}`attrs.define` or passing `slots=True` to {func}`attr.s`:
+{term}`Slotted classes <slotted classes>` have several advantages on CPython, but defining `__slots__` by hand is tedious.
+In *attrs* it's just a matter of using {func}`attrs.define` or passing `slots=True` to {func}`attr.s`:
 
 ```{doctest}
 >>> @define
@@ -697,7 +697,7 @@ attrs.exceptions.FrozenInstanceError: can't set attribute
 ```
 
 Please note that true immutability is impossible in Python but it will [get](how-frozen) you 99% there.
-By themselves, immutable classes are useful for long-lived objects that should never change; like configurations for example.
+By themselves, immutable classes are useful for long-lived objects that should never change, like configurations, for example.
 
 In order to use them in regular program flow, you'll need a way to easily create new instances with changed attributes.
 In Clojure that function is called [*assoc*](https://clojuredocs.org/clojure.core/assoc) and *attrs* shamelessly imitates it: {func}`attrs.evolve`:

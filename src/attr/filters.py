@@ -58,7 +58,7 @@ def exclude(*what):
             A callable that can be passed to `attrs.asdict`'s and
             `attrs.astuple`'s *filter* argument.
 
-    .. versionchanged:: 23.1.0 Accept field name string as input argument
+    .. versionchanged:: 23.1.0 Accept a field name string as an input argument.
     """
     cls, names, attrs = _split_what(what)
 

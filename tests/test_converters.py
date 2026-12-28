@@ -139,7 +139,7 @@ class TestOptional:
 
     def test_success_with_type(self):
         """
-        Wrapped converter is used as usual if value is not None.
+        Wrapped converter is used as usual if the value is not None.
         """
         c = optional(int)
 
@@ -174,7 +174,7 @@ class TestOptional:
 class TestDefaultIfNone:
     def test_missing_default(self):
         """
-        Raises TypeError if neither default nor factory have been passed.
+        Raises TypeError if neither default nor factory has been passed.
         """
         with pytest.raises(TypeError, match="Must pass either"):
             default_if_none()
@@ -188,7 +188,7 @@ class TestDefaultIfNone:
 
     def test_factory_takes_self(self):
         """
-        Raises ValueError if passed Factory has takes_self=True.
+        Raises ValueError if the passed Factory has takes_self=True.
         """
         with pytest.raises(ValueError, match="takes_self"):
             default_if_none(Factory(list, takes_self=True))
@@ -269,7 +269,7 @@ class TestPipe:
 
     def test_empty(self):
         """
-        Empty pipe returns same value.
+        An empty pipe returns the same value.
         """
         o = object()
 
@@ -310,7 +310,7 @@ class TestOptionalPipe:
 
     def test_pipe(self):
         """
-        A value is given, run it through all wrapped converters.
+        A value is given; run it through all wrapped converters.
         """
         c = optional(pipe(str, Converter(to_bool), bool))
 
@@ -344,7 +344,7 @@ class TestOptionalPipe:
 class TestToBool:
     def test_unhashable(self):
         """
-        Fails if value is unhashable.
+        Fails if the value is unhashable.
         """
         with pytest.raises(ValueError, match="Cannot convert value to bool"):
             to_bool([])

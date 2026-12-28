@@ -19,7 +19,7 @@ So it is fairly simple to build your own decorators on top of *attrs*:
 
 :::{warning}
 The {func}`attrs.define` / {func}`attr.s` decorator **must** be applied first because it puts `__attrs_attrs__` in place!
-That means that is has to come *after* your decorator because:
+That means that it has to come *after* your decorator because:
 
 ```python
 @a
@@ -144,7 +144,7 @@ Here are some tips for effective use of metadata:
 - Try making your metadata keys and values immutable.
   This keeps the entire {class}`~attrs.Attribute` instances immutable too.
 
-- To avoid metadata key collisions, consider exposing your metadata keys from your modules.:
+- To avoid metadata key collisions, consider exposing your metadata keys from your modules:
 
   ```python
   from mylib import MY_METADATA_KEY
@@ -155,7 +155,7 @@ Here are some tips for effective use of metadata:
       x = field(metadata={MY_METADATA_KEY: 1})
   ```
 
-  Metadata should be composable, so consider supporting this approach even if you decide implementing your metadata in one of the following ways.
+  Metadata should be composable, so consider supporting this approach even if you decide to implement your metadata in one of the following ways.
 
 - Expose `field` wrappers for your specific metadata.
   This is a more graceful approach if your users don't require metadata from other libraries.

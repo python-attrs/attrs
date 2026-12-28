@@ -22,7 +22,7 @@ In order to fulfill its ambitious goal of bringing back the joy to writing class
   The end.
   It doesn't add metaclasses.
   It doesn't add classes you've never heard of to your inheritance tree.
-  An *attrs* class in runtime is indistinguishable from a regular class: because it *is* a regular class with a few boilerplate-y methods attached.
+  An *attrs* class at runtime is indistinguishable from a regular class: because it *is* a regular class with a few boilerplate-y methods attached.
 
 
 **Be light on API impact.**
@@ -49,7 +49,7 @@ Check out {doc}`how-does-it-work` if you'd like to know how it achieves all of t
 
 ## What *attrs* Is Not
 
-*attrs* does *not* invent some kind of magic system that pulls classes out of its hat using meta classes, runtime introspection, and shaky interdependencies.
+*attrs* does *not* invent some kind of magic system that pulls classes out of its hat using metaclasses, runtime introspection, and shaky interdependencies.
 
 All *attrs* does is:
 

@@ -239,7 +239,7 @@ class TestAnnotations:
 
     def test_auto_attribs_subclassing(self, slots):
         """
-        Attributes from base classes are inherited, it doesn't matter if the
+        Attributes from base classes are inherited; it doesn't matter if the
         subclass has annotations or not.
 
         Ref #291
@@ -573,7 +573,7 @@ class TestAnnotations:
     def test_non_comparable_defaults(self):
         """
         Regression test for #585: objects that are not directly comparable
-        (for example numpy arrays) would cause a crash when used as
+        (for example, NumPy arrays) would cause a crash when used as
         default values of an attrs auto-attrib class.
         """
 

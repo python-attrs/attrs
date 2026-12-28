@@ -24,7 +24,7 @@ def cmp_using(
     and ``cmp`` arguments to customize field comparison.
 
     The resulting class will have a full set of ordering methods if at least
-    one of ``{lt, le, gt, ge}`` and ``eq``  are provided.
+    one of ``{lt, le, gt, ge}`` and ``eq`` are provided.
 
     Args:
         eq (typing.Callable | None):
@@ -125,7 +125,7 @@ def _make_init():
 
 def _make_operator(name, func):
     """
-    Create operator method.
+    Create an operator method.
     """
 
     def method(self, other):

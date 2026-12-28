@@ -48,10 +48,10 @@ If you need any help while getting started, feel free to use the `python-attrs` 
 ## Day-to-Day Usage
 
 - {doc}`types` help you to write *correct* and *self-documenting* code.
-  *attrs* has first class support for them, yet keeps them optional if you’re not convinced!
-- Instance initialization is one of *attrs* key feature areas.
+  *attrs* has first-class support for them, yet keeps them optional if you’re not convinced!
+- Instance initialization is one of *attrs*'s key feature areas.
   Our goal is to relieve you from writing as much code as possible.
-  {doc}`init` gives you an overview what *attrs* has to offer and explains some related philosophies we believe in.
+  {doc}`init` gives you an overview of what *attrs* has to offer and explains some related philosophies we believe in.
 - Comparing and ordering objects is a common task.
   {doc}`comparison` shows you how *attrs* helps you with that and how you can customize it.
 - If you want to put objects into sets or use them as keys in dictionaries, they have to be hashable.

@@ -5,8 +5,7 @@ from __future__ import annotations
 
 class FrozenError(AttributeError):
     """
-    A frozen/immutable instance or attribute have been attempted to be
-    modified.
+    An attempt was made to modify a frozen/immutable instance or attribute.
 
     It mirrors the behavior of ``namedtuples`` by using the same error message
     and subclassing `AttributeError`.
@@ -22,7 +21,7 @@ class FrozenError(AttributeError):
 
 class FrozenInstanceError(FrozenError):
     """
-    A frozen instance has been attempted to be modified.
+    An attempt was made to modify a frozen instance.
 
     .. versionadded:: 16.1.0
     """
@@ -30,7 +29,7 @@ class FrozenInstanceError(FrozenError):
 
 class FrozenAttributeError(FrozenError):
     """
-    A frozen attribute has been attempted to be modified.
+    An attempt was made to modify a frozen attribute.
 
     .. versionadded:: 20.1.0
     """
@@ -63,8 +62,8 @@ class IllegalFieldNameError(ValueError):
 
 class DefaultAlreadySetError(RuntimeError):
     """
-    A default has been set when defining the field and is attempted to be reset
-    using the decorator.
+    An attempt was made to use the decorator to reset a default that was set
+    when defining the field.
 
     .. versionadded:: 17.1.0
     """
@@ -80,8 +79,8 @@ class UnannotatedAttributeError(RuntimeError):
 
 class PythonTooOldError(RuntimeError):
     """
-    It was attempted to use an *attrs* feature that requires a newer Python
-    version.
+    An attempt was made to use an *attrs* feature that requires a newer
+    Python version.
 
     .. versionadded:: 18.2.0
     """

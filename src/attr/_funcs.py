@@ -134,7 +134,7 @@ def _asdict_anything(
     value_serializer,
 ):
     """
-    ``asdict`` only works on attrs instances, this works on anything.
+    ``asdict`` only works on attrs instances; this works on anything.
     """
     val_type = type(val)
     if val_type in _ATOMIC_TYPES:
@@ -365,7 +365,7 @@ def assoc(inst, **changes):
 
     ..  deprecated:: 17.1.0
         Use `attrs.evolve` instead if you can. This function will not be
-        removed du to the slightly different approach compared to
+        removed due to the slightly different approach compared to
         `attrs.evolve`, though.
     """
     import copy

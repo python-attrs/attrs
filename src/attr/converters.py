@@ -21,7 +21,7 @@ def optional(converter):
     A converter that allows an attribute to be optional. An optional attribute
     is one which can be set to `None`.
 
-    Type annotations will be inferred from the wrapped converter's, if it has
+    Type annotations will be inferred from the wrapped converter, if it has
     any.
 
     Args:
@@ -63,21 +63,21 @@ def optional(converter):
 
 def default_if_none(default=NOTHING, factory=None):
     """
-    A converter that allows to replace `None` values by *default* or the result
-    of *factory*.
+    A converter that allows you to replace `None` values with *default* or
+    the result of *factory*.
 
     Args:
         default:
             Value to be used if `None` is passed. Passing an instance of
-            `attrs.Factory` is supported, however the ``takes_self`` option is
-            *not*.
+            `attrs.Factory` is supported; however, the ``takes_self`` option
+            is *not*.
 
         factory (typing.Callable):
             A callable that takes no parameters whose result is used if `None`
             is passed.
 
     Raises:
-        TypeError: If **neither** *default* or *factory* is passed.
+        TypeError: If **neither** *default* nor *factory* is passed.
 
         TypeError: If **both** *default* and *factory* are passed.
 

@@ -14,7 +14,7 @@ In order to ensure that subclassing works as you'd expect it to work, *attrs* al
 Please note that *attrs* does *not* call `super()` *ever*.
 It will write {term}`dunder methods` to work on *all* of those attributes which also has performance benefits due to fewer function calls.
 
-Once *attrs* knows what attributes it has to work on, it writes the requested {term}`dunder methods` and -- depending on whether you wish to have a {term}`dict <dict classes>` or {term}`slotted <slotted classes>` class -- creates a new class for you (`slots=True`) or attaches them to the original class (`slots=False`).
+Once *attrs* knows what attributes it has to work on, it writes the requested {term}`dunder methods` and - depending on whether you wish to have a {term}`dict <dict classes>` or {term}`slotted <slotted classes>` class - creates a new class for you (`slots=True`) or attaches them to the original class (`slots=False`).
 While creating new classes is more elegant, we've run into several edge cases surrounding metaclasses that make it impossible to go this route unconditionally.
 
 To be very clear: if you define a class with a single attribute without a default value, the generated `__init__` will look *exactly* how you'd expect:
@@ -31,7 +31,7 @@ def __init__(self, x):
 <BLANKLINE>
 ```
 
-No magic, no meta programming, no expensive introspection at runtime.
+No magic, no metaprogramming, no expensive introspection at runtime.
 
 ---
 
@@ -50,7 +50,7 @@ This **static** approach was very much a design goal of *attrs* and what I stron
 
 In order to give you immutability, *attrs* will attach a `__setattr__` method to your class that raises an {class}`attrs.exceptions.FrozenInstanceError` whenever anyone tries to set an attribute.
 
-The same is true if you choose to freeze individual attributes using the {obj}`attrs.setters.frozen` *on_setattr* hook -- except that the exception becomes {class}`attrs.exceptions.FrozenAttributeError`.
+The same is true if you choose to freeze individual attributes using the {obj}`attrs.setters.frozen` *on_setattr* hook – except that the exception becomes {class}`attrs.exceptions.FrozenAttributeError`.
 
 Both exceptions subclass {class}`attrs.exceptions.FrozenError`.
 
@@ -58,12 +58,12 @@ Both exceptions subclass {class}`attrs.exceptions.FrozenError`.
 
 Depending on whether a class is a dict class or a slotted class, *attrs* uses a different technique to circumvent that limitation in the `__init__` method.
 
-Once constructed, frozen instances don't differ in any way from regular ones except that you cannot change its attributes.
+Once constructed, frozen instances don't differ in any way from regular ones except that you cannot change their attributes.
 
 
 ### Dict Classes
 
-Dict classes -- that is: regular classes -- simply assign the value directly into the class' eponymous `__dict__` (and there's nothing we can do to stop the user to do the same).
+Dict classes - that is: regular classes - simply assign the value directly into the class' eponymous `__dict__` (and there's nothing we can do to stop the user from doing the same).
 
 The performance impact is negligible.
 
@@ -96,7 +96,7 @@ Pick what's more important to you.
 
 You should avoid instantiating lots of frozen slotted classes (meaning: `@frozen`) in performance-critical code.
 
-Frozen dict classes have barely a performance impact, unfrozen slotted classes are even *faster* than unfrozen dict classes (meaning: regular classes).
+Frozen dict classes have barely a performance impact; unfrozen slotted classes are even *faster* than unfrozen dict classes (meaning: regular classes).
 
 
 (how-slotted-cached_property)=
