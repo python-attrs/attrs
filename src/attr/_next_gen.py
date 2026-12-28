@@ -129,7 +129,8 @@ def define(
 
         repr (bool):
             Create a ``__repr__`` method with a human-readable representation
-            of *attrs* attributes.
+            of *attrs* attributes. If the method encounters a cycle or reaches
+            Python's recursion limit, it shows ``...`` for the nested instance.
 
         str (bool):
             Create a ``__str__`` method that is identical to ``__repr__``. This
@@ -326,6 +327,8 @@ def define(
     .. versionchanged:: 26.2.0
        *on_setattr* hooks can now be generator functions that yield exactly
        once.
+    .. versionchanged:: 26.2.0
+       The generated ``__repr__`` now uses ``...`` at the recursion limit.
     """
 
     def do_it(cls, auto_attribs):
