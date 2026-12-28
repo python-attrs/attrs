@@ -94,6 +94,21 @@ def test_repr():
         repr(c)
 
 
+@attrs.define
+class Nested:
+    children: list[C]
+
+
+def test_repr_nested():
+    """
+    Benchmark repr() on an instance that contains other instances.
+    """
+    n = Nested([C() for _ in range(10)])
+
+    for _ in range(ROUNDS):
+        repr(n)
+
+
 def test_eq_equal():
     """
     Benchmark comparing two equal instances for equality.
