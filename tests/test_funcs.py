@@ -83,6 +83,13 @@ class TestAsDict:
         assert type(asdict(c)["x"]) is Int
         assert type(asdict(c)["y"][0]) is Int
 
+    def test_not_an_attrs_class(self):
+        """
+        Non-attrs instances still raise the expected error.
+        """
+        with pytest.raises(attr.exceptions.NotAnAttrsClassError):
+            asdict(object())
+
     def test_nested_lists(self, C):
         """
         Test unstructuring deeply nested lists.
@@ -574,6 +581,13 @@ class TestAsTuple:
         assert expected == result
         assert type(result[0]) is Int
         assert type(result[1][0]) is Int
+
+    def test_not_an_attrs_class(self):
+        """
+        Non-attrs instances still raise the expected error.
+        """
+        with pytest.raises(attr.exceptions.NotAnAttrsClassError):
+            astuple(object())
 
 
 class TestHas:
