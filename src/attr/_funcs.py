@@ -51,10 +51,17 @@ def asdict(
         If *retain_collection_types* is `False`, collections used as dictionary
         keys become tuples.
     """
-    attrs = fields(inst.__class__)
+    cls = inst.__class__
+    # Fast path for the common case; `fields()` is only needed for its error
+    # handling and for specialized generics.
+    attrs = getattr(cls, "__attrs_attrs__", None)
+    if attrs is None:
+        attrs = fields(cls)
+
     rv = dict_factory()
     for a in attrs:
-        v = getattr(inst, a.name)
+        name = a.name
+        v = getattr(inst, name)
         if filter is not None and not filter(a, v):
             continue
 
@@ -64,64 +71,66 @@ def asdict(
         if recurse is True:
             value_type = type(v)
             if value_type in _ATOMIC_TYPES:
-                rv[a.name] = v
-            elif has(v.__class__):
-                rv[a.name] = asdict(
+                rv[name] = v
+            elif getattr(v.__class__, "__attrs_attrs__", None) is not None:
+                rv[name] = asdict(
                     v,
-                    recurse=True,
-                    filter=filter,
-                    dict_factory=dict_factory,
-                    retain_collection_types=retain_collection_types,
-                    value_serializer=value_serializer,
+                    True,
+                    filter,
+                    dict_factory,
+                    retain_collection_types,
+                    value_serializer,
                 )
             elif issubclass(value_type, (tuple, list, set, frozenset)):
                 cf = value_type if retain_collection_types is True else list
                 items = [
                     _asdict_anything(
                         i,
-                        is_key=False,
-                        filter=filter,
-                        dict_factory=dict_factory,
-                        retain_collection_types=retain_collection_types,
-                        value_serializer=value_serializer,
+                        False,
+                        filter,
+                        dict_factory,
+                        retain_collection_types,
+                        value_serializer,
                     )
                     for i in v
                 ]
                 try:
-                    rv[a.name] = cf(items)
+                    rv[name] = cf(items)
                 except TypeError:
                     if not issubclass(cf, tuple):
                         raise
                     # Workaround for TypeError: cf.__new__() missing 1 required
                     # positional argument (which appears, for a namedturle)
-                    rv[a.name] = cf(*items)
+                    rv[name] = cf(*items)
             elif issubclass(value_type, dict):
                 df = dict_factory
-                rv[a.name] = df(
-                    (
-                        _asdict_anything(
-                            kk,
-                            is_key=True,
-                            filter=filter,
-                            dict_factory=df,
-                            retain_collection_types=retain_collection_types,
-                            value_serializer=value_serializer,
-                        ),
-                        _asdict_anything(
-                            vv,
-                            is_key=False,
-                            filter=filter,
-                            dict_factory=df,
-                            retain_collection_types=retain_collection_types,
-                            value_serializer=value_serializer,
-                        ),
-                    )
-                    for kk, vv in v.items()
+                rv[name] = df(
+                    [
+                        (
+                            _asdict_anything(
+                                kk,
+                                True,
+                                filter,
+                                df,
+                                retain_collection_types,
+                                value_serializer,
+                            ),
+                            _asdict_anything(
+                                vv,
+                                False,
+                                filter,
+                                df,
+                                retain_collection_types,
+                                value_serializer,
+                            ),
+                        )
+                        for kk, vv in v.items()
+                    ]
                 )
             else:
-                rv[a.name] = v
+                rv[name] = v
         else:
-            rv[a.name] = v
+            rv[name] = v
     return rv
 
 
@@ -145,11 +154,11 @@ def _asdict_anything(
         # Attrs class.
         rv = asdict(
             val,
-            recurse=True,
-            filter=filter,
-            dict_factory=dict_factory,
-            retain_collection_types=retain_collection_types,
-            value_serializer=value_serializer,
+            True,
+            filter,
+            dict_factory,
+            retain_collection_types,
+            value_serializer,
         )
     elif issubclass(val_type, (tuple, list, set, frozenset)):
         if retain_collection_types is True:
@@ -163,11 +172,11 @@ def _asdict_anything(
             [
                 _asdict_anything(
                     i,
-                    is_key=False,
-                    filter=filter,
-                    dict_factory=dict_factory,
-                    retain_collection_types=retain_collection_types,
-                    value_serializer=value_serializer,
+                    False,
+                    filter,
+                    dict_factory,
+                    retain_collection_types,
+                    value_serializer,
                 )
                 for i in val
             ]
@@ -175,25 +184,27 @@ def _asdict_anything(
     elif issubclass(val_type, dict):
         df = dict_factory
         rv = df(
-            (
-                _asdict_anything(
-                    kk,
-                    is_key=True,
-                    filter=filter,
-                    dict_factory=df,
-                    retain_collection_types=retain_collection_types,
-                    value_serializer=value_serializer,
-                ),
-                _asdict_anything(
-                    vv,
-                    is_key=False,
-                    filter=filter,
-                    dict_factory=df,
-                    retain_collection_types=retain_collection_types,
-                    value_serializer=value_serializer,
-                ),
-            )
-            for kk, vv in val.items()
+            [
+                (
+                    _asdict_anything(
+                        kk,
+                        True,
+                        filter,
+                        df,
+                        retain_collection_types,
+                        value_serializer,
+                    ),
+                    _asdict_anything(
+                        vv,
+                        False,
+                        filter,
+                        df,
+                        retain_collection_types,
+                        value_serializer,
+                    ),
+                )
+                for kk, vv in val.items()
+            ]
         )
     else:
         rv = val
@@ -226,8 +237,15 @@ def astuple(
 
     ..  versionadded:: 16.2.0
     """
-    attrs = fields(inst.__class__)
+    cls = inst.__class__
+    # Fast path for the common case; `fields()` is only needed for its error
+    # handling and for specialized generics.
+    attrs = getattr(cls, "__attrs_attrs__", None)
+    if attrs is None:
+        attrs = fields(cls)
+
     rv = []
+    append = rv.append
     retain = retain_collection_types  # Very long. :/
     for a in attrs:
         v = getattr(inst, a.name)
@@ -236,74 +254,68 @@ def astuple(
         value_type = type(v)
         if recurse is True:
             if value_type in _ATOMIC_TYPES:
-                rv.append(v)
-            elif has(value_type):
-                rv.append(
-                    astuple(
-                        v,
-                        recurse=True,
-                        filter=filter,
-                        tuple_factory=tuple_factory,
-                        retain_collection_types=retain,
-                    )
-                )
+                append(v)
+            elif getattr(value_type, "__attrs_attrs__", None) is not None:
+                append(astuple(v, True, filter, tuple_factory, retain))
             elif issubclass(value_type, (tuple, list, set, frozenset)):
                 cf = v.__class__ if retain is True else list
                 items = [
                     (
-                        astuple(
-                            j,
-                            recurse=True,
-                            filter=filter,
-                            tuple_factory=tuple_factory,
-                            retain_collection_types=retain,
-                        )
-                        if type(j) not in _ATOMIC_TYPES and has(j.__class__)
+                        astuple(j, True, filter, tuple_factory, retain)
+                        if type(j) not in _ATOMIC_TYPES
+                        and getattr(j.__class__, "__attrs_attrs__", None)
+                        is not None
                         else j
                     )
                     for j in v
                 ]
                 try:
-                    rv.append(cf(items))
+                    append(cf(items))
                 except TypeError:
                     if not issubclass(cf, tuple):
                         raise
                     # Workaround for TypeError: cf.__new__() missing 1 required
                     # positional argument (which appears, for a namedturle)
-                    rv.append(cf(*items))
+                    append(cf(*items))
             elif issubclass(value_type, dict):
                 df = value_type if retain is True else dict
-                rv.append(
+                append(
                     df(
-                        (
+                        [
                             (
-                                astuple(
-                                    kk,
-                                    tuple_factory=tuple_factory,
-                                    retain_collection_types=retain,
-                                )
-                                if type(kk) not in _ATOMIC_TYPES
-                                and has(kk.__class__)
-                                else kk
-                            ),
-                            (
-                                astuple(
-                                    vv,
-                                    tuple_factory=tuple_factory,
-                                    retain_collection_types=retain,
-                                )
-                                if type(vv) not in _ATOMIC_TYPES
-                                and has(vv.__class__)
-                                else vv
-                            ),
-                        )
-                        for kk, vv in v.items()
+                                (
+                                    astuple(
+                                        kk,
+                                        tuple_factory=tuple_factory,
+                                        retain_collection_types=retain,
+                                    )
+                                    if getattr(
+                                        kk.__class__, "__attrs_attrs__", None
+                                    )
+                                    is not None
+                                    else kk
+                                ),
+                                (
+                                    astuple(
+                                        vv,
+                                        tuple_factory=tuple_factory,
+                                        retain_collection_types=retain,
+                                    )
+                                    if getattr(
+                                        vv.__class__, "__attrs_attrs__", None
+                                    )
+                                    is not None
+                                    else vv
+                                ),
+                            )
+                            for kk, vv in v.items()
+                        ]
                     )
                 )
             else:
-                rv.append(v)
+                append(v)
         else:
-            rv.append(v)
+            append(v)
 
     return rv if tuple_factory is list else tuple_factory(rv)
 
