@@ -129,8 +129,9 @@ def define(
 
         repr (bool):
             Create a ``__repr__`` method with a human-readable representation
-            of *attrs* attributes. If the method encounters a cycle or reaches
-            Python's recursion limit, it shows ``...`` for the nested instance.
+            of *attrs* attributes. If the method encounters a cycle, it shows
+            ``...`` for the nested instance. If it reaches Python's recursion
+            limit, it shows ``...`` for all remaining nested instances.
 
         str (bool):
             Create a ``__str__`` method that is identical to ``__repr__``. This

@@ -444,6 +444,28 @@ class TestAddRepr:
 
             assert "Node(child=None)" == repr(node)
 
+    def test_recursion_limit_stops_siblings(self):
+        """
+        Once repr reaches the recursion limit, it replaces all remaining
+        instances with an ellipsis.
+        """
+        Leaf = make_class("Leaf", [])
+        Node = make_class("Node", ["left", "right"])
+        leaf = Leaf()
+        node = leaf
+        # PyPy can recurse past the reported limit.
+        for _ in range(2 * sys.getrecursionlimit()):
+            node = Node(node, leaf)
+
+        result = repr(node)
+        depth = result.count("Node(")
+
+        assert depth > 1
+        assert "Node(left=" * depth + "..." + ", right=...)" * depth == result
+
+        # The next repr starts from a clean state.
+        assert "Node(left=Leaf(), right=Leaf())" == repr(Node(leaf, leaf))
+
     def test_underscores(self):
         """
         repr does not strip underscores.
