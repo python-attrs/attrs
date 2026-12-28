@@ -1977,7 +1977,10 @@ def _guard_repr(render):
             active = _compat.repr_context.already_repring = set()
 
         self_id = id(self)
-        if self_id in active:
+        # None marks that the recursion limit was hit. From then on, all nested
+        # instances are cut short. Otherwise, every sibling could run into the
+        # limit again, which takes exponential time.
+        if self_id in active or None in active:
             return "..."
 
         outermost = not active
@@ -1985,6 +1988,7 @@ def _guard_repr(render):
         try:
             return render(self)
         except RecursionError:
+            active.add(None)
             return "..."
         finally:
             # On PyPy, even a nested remove() can hit the recursion limit.
