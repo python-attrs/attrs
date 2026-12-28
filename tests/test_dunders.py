@@ -362,6 +362,18 @@ class TestAddRepr:
         """
         assert "C(a=1, b=2)" == repr(cls(1, 2))
 
+    def test_shared_repr_guard(self):
+        """
+        Classes share the recursion guard. inspect.getsource() still shows
+        each class's own formatting code.
+        """
+        A = make_class("A", ["a"])
+        B = make_class("B", ["b"])
+
+        assert A.__repr__.__code__ is B.__repr__.__code__
+        assert "self.a" in inspect.getsource(A.__repr__)
+        assert "self.b" in inspect.getsource(B.__repr__)
+
     def test_custom_repr_works(self):
         """
         repr returns a sensible value for attributes with a custom repr

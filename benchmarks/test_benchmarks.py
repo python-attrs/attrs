@@ -84,6 +84,16 @@ def test_instantiate_with_defaults():
         C()
 
 
+def test_repr():
+    """
+    Benchmark repr() on an existing instance.
+    """
+    c = C()
+
+    for _ in range(ROUNDS):
+        repr(c)
+
+
 def test_eq_equal():
     """
     Benchmark comparing two equal instances for equality.

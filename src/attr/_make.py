@@ -13,7 +13,7 @@ import unicodedata
 import weakref
 
 from collections.abc import Callable, Mapping
-from functools import cached_property
+from functools import cached_property, wraps
 from keyword import iskeyword
 from typing import Any, NamedTuple, TypeVar
 
@@ -1097,7 +1097,9 @@ class _ClassBuilder:
         script, globs = _make_repr_script(self._attrs, ns)
 
         def _attach_repr(cls_dict, globs):
-            cls_dict["__repr__"] = self._add_method_dunders(globs["__repr__"])
+            cls_dict["__repr__"] = self._add_method_dunders(
+                _guard_repr(globs["__repr__"])
+            )
 
         self._script_snippets.append((script, globs, _attach_repr))
         self._repr_added = True
@@ -1962,6 +1964,38 @@ def _add_eq(cls, attrs=None):
     return cls
 
 
+def _guard_repr(render):
+    """
+    Share the recursion guard so each class only compiles its own formatter.
+    """
+
+    @wraps(render)
+    def __repr__(self):
+        try:
+            active = _compat.repr_context.already_repring
+        except AttributeError:
+            active = _compat.repr_context.already_repring = set()
+
+        self_id = id(self)
+        if self_id in active:
+            return "..."
+
+        outermost = not active
+        active.add(self_id)
+        try:
+            return render(self)
+        except RecursionError:
+            return "..."
+        finally:
+            # On PyPy, even a nested remove() can hit the recursion limit.
+            if outermost:
+                active.clear()
+            else:
+                active.remove(self_id)
+
+    return __repr__
+
+
 def _make_repr_script(attrs, ns) -> tuple[str, dict]:
     """
     Create the source and globs for a __repr__ and return it.
@@ -1977,9 +2011,6 @@ def _make_repr_script(attrs, ns) -> tuple[str, dict]:
     globs = {
         name + "_repr": r for name, r, _ in attr_names_with_reprs if r != repr
     }
-    globs["_compat"] = _compat
-    globs["AttributeError"] = AttributeError
-    globs["RecursionError"] = RecursionError
     globs["NOTHING"] = NOTHING
     attribute_fragments = []
     for name, r, i in attr_names_with_reprs:
@@ -1999,33 +2030,11 @@ def _make_repr_script(attrs, ns) -> tuple[str, dict]:
     else:
         cls_name_fragment = ns + ".{self.__class__.__name__}"
 
-    lines = [
-        "def __repr__(self):",
-        "  self_id = id(self)",
-        "  try:",
-        "    already_repring = _compat.repr_context.already_repring",
-        "  except AttributeError:",
-        "    already_repring = {self_id}",
-        "    _compat.repr_context.already_repring = already_repring",
-        "    outermost = True",
-        "  else:",
-        "    if self_id in already_repring:",
-        "      return '...'",
-        "    outermost = not already_repring",
-        "    already_repring.add(self_id)",
-        "  try:",
-        f"    return f'{cls_name_fragment}({repr_fragment})'",
-        "  except RecursionError:",
-        "    return '...'",
-        "  finally:",
-        # On PyPy, even a nested remove() can hit the recursion limit.
-        "    if outermost:",
-        "      already_repring.clear()",
-        "    else:",
-        "      already_repring.remove(self_id)",
-    ]
-
-    return "\n".join(lines), globs
+    script = (
+        "def __repr__(self):\n"
+        f"    return f'{cls_name_fragment}({repr_fragment})'"
+    )
+    return script, globs
 
 
 def _add_repr(cls, ns=None, attrs=None):
@@ -2039,7 +2048,7 @@ def _add_repr(cls, ns=None, attrs=None):
     _compile_and_eval(
         script, globs, filename=_generate_unique_filename(cls, "__repr__")
     )
-    cls.__repr__ = globs["__repr__"]
+    cls.__repr__ = _guard_repr(globs["__repr__"])
     return cls
 
 
