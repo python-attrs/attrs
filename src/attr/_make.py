@@ -1979,6 +1979,7 @@ def _make_repr_script(attrs, ns) -> tuple[str, dict]:
     }
     globs["_compat"] = _compat
     globs["AttributeError"] = AttributeError
+    globs["RecursionError"] = RecursionError
     globs["NOTHING"] = NOTHING
     attribute_fragments = []
     for name, r, i in attr_names_with_reprs:
@@ -2000,20 +2001,28 @@ def _make_repr_script(attrs, ns) -> tuple[str, dict]:
 
     lines = [
         "def __repr__(self):",
+        "  self_id = id(self)",
         "  try:",
         "    already_repring = _compat.repr_context.already_repring",
         "  except AttributeError:",
-        "    already_repring = {id(self),}",
+        "    already_repring = {self_id}",
         "    _compat.repr_context.already_repring = already_repring",
+        "    outermost = True",
         "  else:",
-        "    if id(self) in already_repring:",
+        "    if self_id in already_repring:",
         "      return '...'",
-        "    else:",
-        "      already_repring.add(id(self))",
+        "    outermost = not already_repring",
+        "    already_repring.add(self_id)",
         "  try:",
         f"    return f'{cls_name_fragment}({repr_fragment})'",
+        "  except RecursionError:",
+        "    return '...'",
         "  finally:",
-        "    already_repring.remove(id(self))",
+        # On PyPy, even a nested remove() can hit the recursion limit.
+        "    if outermost:",
+        "      already_repring.clear()",
+        "    else:",
+        "      already_repring.remove(self_id)",
     ]
 
     return "\n".join(lines), globs

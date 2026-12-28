@@ -7,6 +7,7 @@ Tests for dunder methods from `attr._make`.
 import copy
 import inspect
 import pickle
+import sys
 
 import pytest
 
@@ -407,6 +408,29 @@ class TestAddRepr:
         # This demonstrates the need for a thread-local "global" ID tracker.
         cycle.cycle = {"cycle": [cycle]}
         assert "LongCycle(value=14, cycle={'cycle': [...]})" == repr(cycle)
+
+    def test_deep_nesting(self):
+        """
+        At the recursion limit, repr replaces the rest of the chain with
+        an ellipsis.
+        """
+        Node = make_class("Node", ["child"])
+        # PyPy can recurse past the reported limit.
+        nodes = [Node(None)]
+        for _ in range(2 * sys.getrecursionlimit()):
+            nodes.append(Node(nodes[-1]))
+
+        result = repr(nodes[-1])
+        depth = result.count("Node(")
+
+        assert depth > 1
+        assert "Node(child=" * depth + "..." + ")" * depth == result
+
+        # No node can remain marked as part of a cycle.
+        for node in nodes:
+            node.child = None
+
+            assert "Node(child=None)" == repr(node)
 
     def test_underscores(self):
         """
