@@ -279,6 +279,7 @@ def astuple(
                             (
                                 astuple(
                                     kk,
+                                    filter=filter,
                                     tuple_factory=tuple_factory,
                                     retain_collection_types=retain,
                                 )
@@ -289,6 +290,7 @@ def astuple(
                             (
                                 astuple(
                                     vv,
+                                    filter=filter,
                                     tuple_factory=tuple_factory,
                                     retain_collection_types=retain,
                                 )

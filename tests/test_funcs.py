@@ -424,6 +424,27 @@ class TestAsTuple:
         assert tuple_factory([1, {"a": tuple_factory([4, 5])}]) == res
         assert isinstance(res, tuple_factory)
 
+    def test_filter_dicts(self):
+        """
+        The filter also applies to attrs instances that are dictionary keys or
+        values, so excluded attributes don't leak into the result.
+        """
+
+        @attr.s(frozen=True)
+        class User:
+            name = attr.ib()
+            password = attr.ib()
+
+        @attr.s
+        class Users:
+            by_user = attr.ib()
+
+        users = Users({User("key", "secret"): User("value", "secret")})
+
+        assert ({("key",): ("value",)},) == astuple(
+            users, filter=attr.filters.exclude("password")
+        )
+
     def test_weakref_proxy_in_collections(self, C):
         """
         astuple converts proxied attrs instances in lists and dictionaries
