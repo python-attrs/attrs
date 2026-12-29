@@ -251,7 +251,7 @@ def astuple(
     ..  versionadded:: 16.2.0
     """
     cls = inst.__class__
-    # Fast path for the common case; `fields()` is only needed for its error
+    # Fast path for the common case: `fields()` is only needed for its error
     # handling and for specialized generics.
     attrs = getattr(cls, "__attrs_attrs__", None)
     if attrs is None:
