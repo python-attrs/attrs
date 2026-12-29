@@ -669,6 +669,8 @@ def astuple(inst, *, recurse=True, filter=None):
             If *inst* is not an instance of an *attrs* class.
 
     .. versionadded:: 21.3.0
+    .. versionchanged:: 26.2.0
+       Also apply *filter* to *attrs* instances in dictionary keys and values.
     """
     return _astuple(
         inst=inst, recurse=recurse, filter=filter, retain_collection_types=True
