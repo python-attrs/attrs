@@ -445,6 +445,15 @@ class TestAsTuple:
             users, filter=attr.filters.exclude("password")
         )
 
+    def test_weakref_proxy(self, C):
+        """
+        attrs instances behind a weakref.proxy are converted to tuples when
+        they are direct field values.
+        """
+        target = C(1, 2)
+
+        assert ((1, 2), 3) == astuple(C(weakref.proxy(target), 3))
+
     def test_weakref_proxy_in_collections(self, C):
         """
         astuple converts proxied attrs instances in lists and dictionaries

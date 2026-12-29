@@ -671,6 +671,9 @@ def astuple(inst, *, recurse=True, filter=None):
     .. versionadded:: 21.3.0
     .. versionchanged:: 26.2.0
        Also apply *filter* to *attrs* instances in dictionary keys and values.
+    .. versionchanged:: 26.2.0
+       Also recurse into *attrs* instances behind a `weakref.proxy` that are
+       direct field values.
     """
     return _astuple(
         inst=inst, recurse=recurse, filter=filter, retain_collection_types=True
