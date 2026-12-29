@@ -635,13 +635,7 @@ def asdict(inst, *, recurse=True, filter=None, value_serializer=None):
     .. versionchanged:: 26.2.0
        Also recurse into *attrs* instances behind a `weakref.proxy`.
     """
-    return _asdict(
-        inst=inst,
-        recurse=recurse,
-        filter=filter,
-        value_serializer=value_serializer,
-        retain_collection_types=True,
-    )
+    return _asdict(inst, recurse, filter, dict, True, value_serializer)
 
 
 def astuple(inst, *, recurse=True, filter=None):
@@ -675,9 +669,7 @@ def astuple(inst, *, recurse=True, filter=None):
        Also recurse into *attrs* instances behind a `weakref.proxy` that are
        direct field values.
     """
-    return _astuple(
-        inst=inst, recurse=recurse, filter=filter, retain_collection_types=True
-    )
+    return _astuple(inst, recurse, filter, tuple, True)
 
 
 def inspect(cls):
