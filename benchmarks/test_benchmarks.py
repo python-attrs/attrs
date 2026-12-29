@@ -171,6 +171,70 @@ def test_astuple_complicated():
 
 
 @attrs.define
+class DistributionFile:
+    filename: str
+    size: int
+    digests: dict[str, str]
+
+
+@attrs.define
+class Release:
+    requires_python: str | None
+    files: list[DistributionFile]
+
+
+@attrs.define
+class Package:
+    name: str
+    releases: dict[str, Release]
+
+
+@pytest.fixture(scope="module", name="package")
+def make_package() -> Package:
+    """
+    Each of 20 releases has wheels for five Python versions on two platforms.
+    """
+    releases = {}
+    for minor in range(20):
+        version = f"1.{minor}.0"
+        files = [
+            DistributionFile(
+                filename=f"example-{version}-{tag}-{tag}-{platform}.whl",
+                size=100_000 + minor,
+                digests={"sha256": "a" * 64, "blake2b_256": "b" * 64},
+            )
+            for tag in ("cp310", "cp311", "cp312", "cp313", "cp314")
+            for platform in ("win_amd64", "macosx_11_0_arm64")
+        ]
+        releases[version] = Release(
+            requires_python=">=3.10" if minor >= 10 else None,
+            files=files,
+        )
+
+    return Package("example", releases)
+
+
+def test_asdict_package(package):
+    """
+    Benchmark recursive conversion of package metadata to dictionaries.
+    """
+    ad = attrs.asdict
+
+    for _ in range(ROUNDS):
+        ad(package)
+
+
+def test_astuple_package(package):
+    """
+    Benchmark recursive conversion of package metadata to tuples.
+    """
+    at = attrs.astuple
+
+    for _ in range(ROUNDS):
+        at(package)
+
+
+@attrs.define
 class AtomicFields:
     a: int = 0
     b: Ellipsis = ...
