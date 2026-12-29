@@ -237,7 +237,7 @@ def astuple(
         if recurse is True:
             if value_type in _ATOMIC_TYPES:
                 rv.append(v)
-            elif has(value_type):
+            elif has(v.__class__):
                 rv.append(
                     astuple(
                         v,
