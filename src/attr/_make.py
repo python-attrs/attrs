@@ -3578,7 +3578,7 @@ def pipe(*converters):
             pipe_converter.__annotations__["val"] = t
 
         last = converters[-1]
-        if not PY_3_11_PLUS and isinstance(last, Converter):
+        if isinstance(last, Converter):
             last = last.__call__
 
         # Get return type from last converter.
