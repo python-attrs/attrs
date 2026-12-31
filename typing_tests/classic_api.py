@@ -25,6 +25,16 @@ CC(a=1)
 
 
 @attr.s
+class WithTypeArgument:
+    x = attr.ib(type=int)  # pyright: ignore[reportGeneralTypeIssues]
+
+
+WithTypeArgument(
+    x=1,  # ty: ignore[unknown-argument]  # pyright: ignore[reportCallIssue]
+)
+
+
+@attr.s
 class DD:
     x: list[int] = attr.ib()
 
