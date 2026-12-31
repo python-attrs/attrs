@@ -2545,6 +2545,27 @@ class TestInitAlias:
             f"Use field(alias={name!r}) to keep the leading underscores."
         ) == str(exc.value)
 
+    def test_attr_dict_alias(self):
+        """
+        An argument called attr_dict doesn't shadow the fields that __init__
+        uses to look up defaults and to pass to converters.
+        """
+
+        @attrs.define
+        class C:
+            x: dict = attrs.field(alias="attr_dict")
+            y: int = attrs.field(init=False, default=1)
+            z: str = attrs.field(
+                default="z",
+                converter=attrs.Converter(
+                    lambda v, field: v + field.name, takes_field=True
+                ),
+            )
+
+        i = C(attr_dict={})
+
+        assert ({}, 1, "zz") == (i.x, i.y, i.z)
+
     def test_unused_alias(self):
         """
         Fields excluded from the initializer do not need a valid alias.
