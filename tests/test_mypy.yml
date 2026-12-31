@@ -1445,6 +1445,18 @@
 
     reveal_type(fields(A))  # N: Revealed type is "[Tt]uple\[attr.Attribute\[int\], attr.Attribute\[str\], fallback=main.A.__main_A_AttrsAttributes__\]"
 
+- case: testAttributeOnSetattr
+  main: |
+    from attrs import define, field, fields, setters
+
+    @define
+    class A:
+        x: int = field(on_setattr=setters.NO_OP)
+
+    hook = fields(A).x.on_setattr
+    if not callable(hook):
+        reveal_type(hook)  # N: Revealed type is "attr.setters._NoOpType | None"
+
 - case: testFieldsInstance
   main: |
     from attrs import define, fields

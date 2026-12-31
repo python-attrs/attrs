@@ -335,6 +335,13 @@ class ValidatedSetter2:
     f: int = attrs.field(on_setattr=gen_on_setattr_hook)
 
 
+setter_fields = attrs.fields_dict(ValidatedSetter2)
+hooks = {name: field.on_setattr for name, field in setter_fields.items()}
+hooks["a"] = attrs.setters.NO_OP
+hooks["b"] = None
+hooks["c"] = attrs.setters.validate
+
+
 @attrs.define(eq=True, order=True)
 class OrderFlags:
     a: int = attrs.field(eq=False, order=False)
