@@ -61,7 +61,6 @@ ConvCDefaultIfNone(1)
 ConvCDefaultIfNone(None)
 
 
-# Only Pyrefly supports decorator-based converters.
 @attrs.define
 class DecoratorConverter:
     x: int = attrs.field()

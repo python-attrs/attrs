@@ -93,7 +93,7 @@ All modern type-checking implementations support that, but in practice it's not 
 
 [Mypy] is the original Python type checker and ships with a dedicated *attrs* plugin that implements our features far beyond {pep}`681`.
 
-It's the only type checker that supports old-school *attrs* (`@attr.s` / `attr.ib`, including the *type* parameter), but lacks some modern features.
+It supports both modern and old-school *attrs* (`@attr.s` / `attr.ib`), including the *type* parameter.
 
 The Mypy plugin currently doesn't support {data}`attrs.KW_ONLY`.
 
@@ -101,11 +101,25 @@ The Mypy plugin currently doesn't support {data}`attrs.KW_ONLY`.
 ### Pyrefly
 
 [Pyrefly] is Meta's take on a Rust-based type checker for Python.
-As of its 1.2 release, it offers significantly more advanced *attrs* support beyond {pep}`681`.
+As of its 1.2 release, it offers extensive *attrs* support beyond {pep}`681`.
 
-Pyrefly only supports modern *attrs* (`@define` / `@frozen` / `field`), but it's also currently the only type checker that supports modern features like {func}`copy.replace`.
+Pyrefly supports both modern and old-school *attrs*, including the *type* parameter of {func}`attr.ib`.
+It also supports modern features like {func}`copy.replace`.
 
 See their [*attrs* documentation](https://pyrefly.org/en/docs/attrs/) for details.
+
+
+### *ty*
+
+[*ty*] is a Rust-based type checker from [Astral](https://astral.sh), the makers of the beloved Ruff and *uv* tools.
+
+As of its 1.0 release, *ty* offers extensive *attrs* support beyond {pep}`681`.
+
+This includes automatic aliasing of private attributes, decorator-based defaults, validators, converters, and {func}`copy.replace`.
+
+*ty* requires type annotations on all attributes.
+
+See their [*attrs* documentation](https://docs.astral.sh/ty/features/third-party/attrs/) for details.
 
 
 ### Pyright / VS Code
@@ -127,14 +141,6 @@ We as the *attrs* project unfortunately have no influence over that.
 Note that there's a community fork called [*basedpyright*](https://docs.basedpyright.com/) that implements some of Microsoft's closed-source Pylance features, so they're available in other editors like [Zed](https://zed.dev) and VS Code forks that are not allowed to use Pylance.
 Unfortunately, better *attrs* support doesn't appear to be part of their goals.
 
-
-### *ty*
-
-[*ty*] is a Rust-based type checker from [Astral](https://astral.sh), the makers of the beloved Ruff and *uv* tools.
-
-Currently it only supports {pep}`681`, but [they intend](https://github.com/astral-sh/ty/issues/2404) to support more of *attrs*'s features.
-Feel free to leave a thumbs up on that ticket to remind Astral we exist. 😇
-Please do **not** comment or otherwise accost them – *attrs* users are civilized gentlepeople after all.
 
 
 [Mypy]: http://mypy-lang.org
