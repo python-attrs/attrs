@@ -20,6 +20,61 @@ See https://github.com/python-attrs/attrs/blob/main/.github/CONTRIBUTING.md#chan
 
 <!-- towncrier release notes start -->
 
+## [26.2.0](https://github.com/python-attrs/attrs/tree/26.2.0) - 2026-12-31
+
+### Changes
+
+- Converters can now be provided as a decorator to the field.
+  [#1541](https://github.com/python-attrs/attrs/issues/1541)
+- The import time for `import attr` and `import attrs` has been _significantly_ improved by making expensive imports lazy.
+  [#1547](https://github.com/python-attrs/attrs/issues/1547)
+- Added support for Python 3.15.
+  [#1564](https://github.com/python-attrs/attrs/issues/1564)
+- Added new validator `attrs.validators.ne()` (not equal).
+  [#1571](https://github.com/python-attrs/attrs/issues/1571)
+- `attrs.field(on_setattr=…)` hooks can now be generator functions to run code before and after an attribute is set and whose yield value is used as the value to set the attribute to.
+  [#1592](https://github.com/python-attrs/attrs/issues/1592)
+- Unimported `typing.ClassVar` annotations created as forward references are now detected as class variables.
+  [#1593](https://github.com/python-attrs/attrs/issues/1593)
+- Removed support for Python 3.9.
+  [#1603](https://github.com/python-attrs/attrs/issues/1603)
+- The dunder methods of `attrs.evolve()` aren't mangled anymore.
+  [#1606](https://github.com/python-attrs/attrs/issues/1606)
+- Improved `attrs.astuple()` performance for atomic values nested in sequences by avoiding unnecessary attrs-class detection.
+  [#1636](https://github.com/python-attrs/attrs/issues/1636)
+- Improve `attrs.astuple()` performance for dictionary keys and values of exact atomic types by avoiding redundant _attrs_-class detection.
+  [#1646](https://github.com/python-attrs/attrs/issues/1646)
+- While strongly inadvisable, `from attr(s) import *` does not crash anymore.
+  [#1671](https://github.com/python-attrs/attrs/issues/1671)
+- Type-checkers can now recognize `attrs.Converter` instances as being callable.
+  [#1675](https://github.com/python-attrs/attrs/issues/1675)
+- `attrs.asdict()` now descends into `weakref.proxy()` objects (like `astuple()` does).
+  [#1678](https://github.com/python-attrs/attrs/issues/1678)
+- Invalid field names and initializer parameter names now raise `attrs.exceptions.IllegalFieldNameError` instead of a `SyntaxError` when you define the class.
+  [#1679](https://github.com/python-attrs/attrs/issues/1679)
+- `attrs.setters.NO_OP` now has a readable repr and keeps its identity when it is copied or pickled.
+  Previously, setting a field with `on_setattr=attrs.setters.NO_OP` raised a `TypeError` if a *field_transformer* had deep-copied its `attrs.Attribute`.
+  [#1681](https://github.com/python-attrs/attrs/issues/1681)
+- Added `attrs.KW_ONLY` to make subsequent fields in the same class keyword-only by default.
+  [#1682](https://github.com/python-attrs/attrs/issues/1682)
+- The generated `__repr__()` now shows `...` for too-deeply nested instances instead of raising `RecursionError`.
+
+  The necessary refactorings also improved class-generation performance by 20–30%.
+  [#1685](https://github.com/python-attrs/attrs/issues/1685)
+- `attrs.astuple()` now also applies *filter* to _attrs_ instances that are dictionary keys or values.
+  [#1688](https://github.com/python-attrs/attrs/issues/1688)
+- `attrs.astuple()` now also descends into `weakref.proxy()` objects that are direct field values, not only into those in collections.
+  [#1690](https://github.com/python-attrs/attrs/issues/1690)
+- `attrs.asdict()` and `attrs.astuple()` are now faster for common use cases.
+  [#1691](https://github.com/python-attrs/attrs/issues/1691)
+- `attrs.converters.pipe()` now keeps the return type annotation if the last converter is an `attrs.Converter` on all Python versions 3.11 and later.
+  [#1693](https://github.com/python-attrs/attrs/issues/1693)
+- Fields can now be called or aliased to `attr_dict` without breaking the generated `__init__`.
+  [#1694](https://github.com/python-attrs/attrs/issues/1694)
+- The type hint for `attrs.Attribute.on_setattr` now includes `None` and `attrs.setters.NO_OP`.
+  [#1695](https://github.com/python-attrs/attrs/issues/1695)
+
+
 ## [26.1.0](https://github.com/python-attrs/attrs/tree/26.1.0) - 2026-03-19
 
 ### Backwards-incompatible Changes
