@@ -83,6 +83,13 @@ class TestAsDict:
         assert type(asdict(c)["x"]) is Int
         assert type(asdict(c)["y"][0]) is Int
 
+    def test_not_an_attrs_class(self):
+        """
+        Non-attrs instances raise the expected error.
+        """
+        with pytest.raises(attr.exceptions.NotAnAttrsClassError):
+            asdict(object())
+
     def test_nested_lists(self, C):
         """
         Test unstructuring deeply nested lists.
@@ -265,6 +272,32 @@ class TestAsDict:
         instance = A({(1,): 1})
 
         assert {"a": {(1,): 1}} == attr.asdict(instance)
+
+    def test_dict_factory_nested_collections(self, C):
+        """
+        dict_factory also creates the dictionaries for mappings that are nested
+        in other collections.
+        """
+        result = asdict(
+            C([{"a": 1}], {"b": {"c": 2}}), dict_factory=OrderedDict
+        )
+
+        assert {"x": [{"a": 1}], "y": {"b": {"c": 2}}} == result
+        assert OrderedDict is type(result["x"][0])
+        assert OrderedDict is type(result["y"]["b"])
+
+    def test_value_serializer_nested_collections(self, C):
+        """
+        value_serializer is called for atomic list items, dictionary keys, and
+        dictionary values at any nesting depth.
+        """
+
+        def double_ints(inst, attribute, value):
+            return value * 2 if type(value) is int else value
+
+        assert {"x": [2, [4], {6: 8}], "y": {10: 12}} == asdict(
+            C([1, [2], {3: 4}], {5: 6}), value_serializer=double_ints
+        )
 
     def test_named_tuple_retain_type(self):
         """
@@ -604,6 +637,13 @@ class TestAsTuple:
         assert expected == result
         assert type(result[0]) is Int
         assert type(result[1][0]) is Int
+
+    def test_not_an_attrs_class(self):
+        """
+        Non-attrs instances raise the expected error.
+        """
+        with pytest.raises(attr.exceptions.NotAnAttrsClassError):
+            astuple(object())
 
 
 class TestHas:
