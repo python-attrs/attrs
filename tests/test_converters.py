@@ -39,7 +39,7 @@ class TestConverter:
             ((False, False), "__attr_converter_le_name(le_value)"),
             (
                 (True, True),
-                "__attr_converter_le_name(le_value, self, __attrs_attr_dict['le_name'])",
+                "__attr_converter_le_name(le_value, self, attr_dict['le_name'])",
             ),
             (
                 (True, False),
@@ -47,7 +47,7 @@ class TestConverter:
             ),
             (
                 (False, True),
-                "__attr_converter_le_name(le_value, __attrs_attr_dict['le_name'])",
+                "__attr_converter_le_name(le_value, attr_dict['le_name'])",
             ),
         ],
     )

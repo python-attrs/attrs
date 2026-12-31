@@ -2221,7 +2221,7 @@ def _make_init_script(
         # This makes typing.get_type_hints(CLS.__init__) resolve string types.
         globs.update(sys.modules[cls.__module__].__dict__)
 
-    globs.update({"NOTHING": NOTHING, "__attrs_attr_dict": attr_dict})
+    globs.update({"NOTHING": NOTHING, "attr_dict": attr_dict})
 
     if needs_cached_setattr:
         # Save the lookup overhead in __init__ if we need to circumvent
@@ -2412,7 +2412,7 @@ def _attrs_to_init_script(
                 lines.append(
                     fmt_setter_with_converter(
                         attr_name,
-                        f"__attrs_attr_dict['{attr_name}'].default",
+                        f"attr_dict['{attr_name}'].default",
                         has_on_setattr,
                         converter,
                     )
@@ -2424,12 +2424,12 @@ def _attrs_to_init_script(
                 lines.append(
                     fmt_setter(
                         attr_name,
-                        f"__attrs_attr_dict['{attr_name}'].default",
+                        f"attr_dict['{attr_name}'].default",
                         has_on_setattr,
                     )
                 )
         elif a.default is not NOTHING and not has_factory:
-            arg = f"{arg_name}=__attrs_attr_dict['{attr_name}'].default"
+            arg = f"{arg_name}=attr_dict['{attr_name}'].default"
             if a.kw_only:
                 kw_only_args.append(arg)
             else:
@@ -3341,12 +3341,12 @@ class Converter:
             return f"{self._get_global_name(attr_name)}({value_var})"
 
         if self.takes_self and self.takes_field:
-            return f"{self._get_global_name(attr_name)}({value_var}, self, __attrs_attr_dict['{attr_name}'])"
+            return f"{self._get_global_name(attr_name)}({value_var}, self, attr_dict['{attr_name}'])"
 
         if self.takes_self:
             return f"{self._get_global_name(attr_name)}({value_var}, self)"
 
-        return f"{self._get_global_name(attr_name)}({value_var}, __attrs_attr_dict['{attr_name}'])"
+        return f"{self._get_global_name(attr_name)}({value_var}, attr_dict['{attr_name}'])"
 
     def __getstate__(self):
         """
