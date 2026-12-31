@@ -6,6 +6,8 @@ Tests for `attr.converters`.
 
 import pickle
 
+from typing import get_type_hints
+
 import pytest
 
 import attr
@@ -169,6 +171,20 @@ class TestOptional:
         c = optional(Converter(to_bool))
 
         assert True is c("yes", None, None)
+
+    def test_string_annotations(self):
+        """
+        String annotations of the wrapped converter are made optional, too.
+        """
+
+        def conv(x: "str") -> "int":
+            return int(x)
+
+        c = optional(conv)
+
+        assert 42 == c("42")
+        assert None is c(None)
+        assert {"val": str | None, "return": int | None} == get_type_hints(c)
 
 
 class TestDefaultIfNone:
