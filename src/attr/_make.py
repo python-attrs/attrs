@@ -2614,6 +2614,10 @@ class Attribute:
       generated (``True``) or explicitly provided by the user (``False``).
     - ``inherited`` (`bool`): Whether or not that attribute has been inherited
       from a base class.
+    - ``on_setattr``: The hook for this field. `None` uses the class setting
+      and `attrs.setters.NO_OP` disables all hooks for this field. If you pass
+      a list of hooks to `attrs.field`, `attrs.setters.pipe` combines them
+      into one callable.
     - ``eq_key`` and ``order_key`` (`typing.Callable` or `None`): The key
       functions for equality and ordering. To set them, pass callables to
       the *eq* and *order* arguments of `attrs.field`. See also
